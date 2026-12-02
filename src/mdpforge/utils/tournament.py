@@ -5,12 +5,17 @@ from scipy.optimize import minimize
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.special import logsumexp
+from scipy.stats import binomtest, wilcoxon
 
-from mdpforge.utils.analysis import _aggregate_rows, _ordered_solver_labels
+from mdpforge.utils.analysis import (
+    _aggregate_rows,
+    _ordered_solver_labels,
+    _paired_speedups,
+)
 
 
-def _pairwise_outcomes(results, experiment, tolerance):
-    """Return per-model counts of first wins, second wins and draws for each pair."""
+def _check_tolerance(tolerance):
+    """Require a finite, nonnegative runtime tolerance."""
     if (
         isinstance(tolerance, (bool, np.bool_))
         or not isinstance(tolerance, (int, float, np.integer, np.floating))
@@ -19,6 +24,30 @@ def _pairwise_outcomes(results, experiment, tolerance):
     ):
         raise ValueError("tolerance must be finite and nonnegative")
 
+
+def _recorded_failures(results):
+    """Identify model and solver pairs with a failed trial or certificate."""
+    return {
+        (row["model"], row["solver"])
+        for row in results
+        if row["status"] in {"error", "timeout"}
+        or row.get("validation_status") == "failed"
+    }
+
+
+def _duel_outcomes(first_time, second_time, first_failed, second_failed, tolerance):
+    """Mark wins in either direction and draws between validated runtimes."""
+    first_valid, second_valid = np.isfinite(first_time), np.isfinite(second_time)
+    factor = 1.0 + tolerance
+    first_wins = first_valid & (second_failed | (second_time / factor > first_time))
+    second_wins = second_valid & (first_failed | (first_time / factor > second_time))
+    draws = first_valid & second_valid & ~first_wins & ~second_wins
+    return np.stack((first_wins, second_wins, draws), axis=-1)
+
+
+def _pairwise_outcomes(results, experiment, tolerance):
+    """Return per-model counts of first wins, second wins and draws for each pair."""
+    _check_tolerance(tolerance)
     models, solvers, aggregated = _aggregate_rows(
         results, experiment, require_validation=True
     )
@@ -37,29 +66,122 @@ def _pairwise_outcomes(results, experiment, tolerance):
             for model in models
         ]
     )
-    failures = {
-        (row["model"], row["solver"])
-        for row in results
-        if row["status"] in {"error", "timeout"}
-        or row.get("validation_status") == "failed"
-    }
+    failures = _recorded_failures(results)
     failed = np.array(
         [[(model, solver) in failures for solver in ordered] for model in models]
     )
     first, second = np.triu_indices(len(ordered), k=1)
-    first_time, second_time = times[:, first], times[:, second]
-    first_valid, second_valid = np.isfinite(first_time), np.isfinite(second_time)
-    factor = 1.0 + tolerance
-    first_wins = first_valid & (failed[:, second] | (second_time / factor > first_time))
-    second_wins = second_valid & (
-        failed[:, first] | (first_time / factor > second_time)
+    outcomes = _duel_outcomes(
+        times[:, first],
+        times[:, second],
+        failed[:, first],
+        failed[:, second],
+        tolerance,
     )
-    draws = first_valid & second_valid & ~first_wins & ~second_wins
-    outcomes = np.stack((first_wins, second_wins, draws), axis=-1)
     return labels, first, second, outcomes
 
 
-def plot_pairwise_wins(results, experiment=None, *, tolerance=0.05, ax=None, show=True):
+def _paired_sign_test(results, experiment, *, reference, tolerance):
+    """Run one exact binomial test per opponent using decisive model outcomes."""
+    import pandas as pd
+
+    _check_tolerance(tolerance)
+    experiment = experiment or {}
+    rows_by_solver = {solver: [] for solver in experiment.get("solvers", {})}
+    for row in results:
+        rows_by_solver.setdefault(row["solver"], []).append(row)
+    if reference not in rows_by_solver:
+        raise ValueError(f"Unknown reference solver: {reference!r}")
+    if len(rows_by_solver) < 2:
+        raise ValueError("A paired sign test needs at least two solvers")
+
+    registered_models = set(experiment.get("models", {}))
+    failures = _recorded_failures(results)
+    records = []
+    for opponent in rows_by_solver:
+        if opponent == reference:
+            continue
+        pair_rows = rows_by_solver[reference] + rows_by_solver[opponent]
+        observed_models, aggregated = [], {}
+        if pair_rows:
+            observed_models, _, aggregated = _aggregate_rows(
+                pair_rows, experiment, require_validation=True
+            )
+        models = registered_models.union(observed_models)
+        pair = (reference, opponent)
+        reference_times, opponent_times = np.array(
+            [
+                [
+                    aggregated.get((model, solver), {}).get("median_runtime", np.nan)
+                    for model in models
+                ]
+                for solver in pair
+            ]
+        )
+        reference_failed, opponent_failed = np.array(
+            [[(model, solver) in failures for model in models] for solver in pair],
+            dtype=bool,
+        )
+        wins, losses, ties = _duel_outcomes(
+            reference_times,
+            opponent_times,
+            reference_failed,
+            opponent_failed,
+            tolerance,
+        ).sum(axis=0)
+        ties += np.count_nonzero(reference_failed & opponent_failed)
+        decisive = wins + losses
+        p_value = (
+            binomtest(wins, decisive, p=0.5, alternative="two-sided").pvalue
+            if decisive
+            else np.nan
+        )
+        records.append(
+            {
+                "solver": opponent,
+                "wins": wins,
+                "losses": losses,
+                "ties": ties,
+                "missing": len(models) - decisive - ties,
+                "p_value": p_value,
+            }
+        )
+    return pd.DataFrame(records)
+
+
+def _paired_wilcoxon_test(results, experiment, *, reference, require_validation):
+    """Run Wilcoxon on the nonzero paired log-speedups for each opponent."""
+    import pandas as pd
+
+    _, ratios = _paired_speedups(
+        results, experiment, reference=reference, require_validation=require_validation
+    )
+    records = []
+    for opponent, speedups in ratios.items():
+        if opponent == reference:
+            continue
+        speedups = speedups[np.isfinite(speedups)]
+        log_speedups = np.log(speedups)
+        nonzero_differences = log_speedups[log_speedups != 0]
+        statistic = p_value = np.nan
+        if nonzero_differences.size:
+            statistic, p_value = wilcoxon(nonzero_differences, alternative="two-sided")
+        records.append(
+            {
+                "solver": opponent,
+                "n_compared": speedups.size,
+                "n_nonzero": nonzero_differences.size,
+                "median_speedup": np.median(speedups) if speedups.size else np.nan,
+                "statistic": statistic,
+                "p_value": p_value,
+            }
+        )
+    return pd.DataFrame(records)
+
+
+def plot_pairwise_wins(
+    results, experiment=None, *, tolerance=0.05, ax=None, cax=None, show=True
+):
     """Plot wins divided by all recorded duels, including draws."""
     labels, first, second, outcomes = _pairwise_outcomes(results, experiment, tolerance)
     counts = outcomes.sum(axis=0)
@@ -81,7 +203,9 @@ def plot_pairwise_wins(results, experiment=None, *, tolerance=0.05, ax=None, sho
     else:
         fig = ax.figure
     cmap = plt.get_cmap("Blues").with_extremes(bad="#eef2f6")
-    image = ax.imshow(rates, vmin=0, vmax=1, cmap=cmap)
+    image = ax.imshow(
+        rates, vmin=0, vmax=1, cmap=cmap, aspect="auto" if cax is not None else None
+    )
     ax.set_xticks(range(n_solvers), labels, rotation=35, ha="right")
     ax.set_yticks(range(n_solvers), labels)
     ax.set_xlabel("Opponent")
@@ -110,8 +234,11 @@ def plot_pairwise_wins(results, experiment=None, *, tolerance=0.05, ax=None, sho
             fontsize=8,
             color="white" if rates[row, column] >= 0.72 else "#102a43",
         )
-    fig.colorbar(image, ax=ax, format=PercentFormatter(1), label="Row solver win rate")
-    fig.tight_layout()
+    fig.colorbar(
+        image, ax=ax, cax=cax, format=PercentFormatter(1), label="Row solver win rate"
+    )
+    if fig.get_layout_engine() is None:
+        fig.tight_layout()
     if show:
         plt.show()
     return fig, ax
@@ -243,7 +370,8 @@ def plot_elo(
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(axis="x", alpha=0.3)
     ax.set_axisbelow(True)
-    fig.tight_layout()
+    if fig.get_layout_engine() is None:
+        fig.tight_layout()
     if show:
         plt.show()
     return fig, ax

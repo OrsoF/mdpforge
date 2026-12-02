@@ -1,0 +1,443 @@
+{
+  "schema_version": 2,
+  "experiment_id": "57a7f93f-3686-493c-84e2-dbc94ce42741",
+  "created_at_utc": "2026-11-28T15:52:39.201335+00:00",
+  "settings": {
+    "criterion": "discounted",
+    "discount": 0.999,
+    "precision": 0.001,
+    "repeats": 3,
+    "seed": 0,
+    "trial_seeds": [
+      0,
+      1,
+      2
+    ],
+    "seed_scope": "solver trials; model generation is not reseeded",
+    "timeout": 5.0,
+    "execution_mode": "spawn",
+    "validate": true
+  },
+  "models": {
+    "10000_4_rooms": {
+      "class": "mdpforge.models.discounted.rooms.Model",
+      "state_dim": 10000,
+      "requested_state_dim": 10000,
+      "action_dim": 4,
+      "nnz": 79205,
+      "config": {
+        "state_dim": 10000,
+        "action_dim": 4
+      }
+    },
+    "13924_4_frozen": {
+      "class": "mdpforge.models.discounted.frozen.Model",
+      "state_dim": 13924,
+      "requested_state_dim": 14000,
+      "action_dim": 4,
+      "nnz": 157122,
+      "config": {
+        "state_dim": 14000,
+        "action_dim": 4
+      }
+    },
+    "10609_3_mountain_103_103": {
+      "class": "mdpforge.models.discounted.mountain.Model",
+      "state_dim": 10609,
+      "requested_state_dim": 10800,
+      "action_dim": 3,
+      "nnz": 52221,
+      "config": {
+        "state_dim": 10800,
+        "action_dim": 3
+      }
+    },
+    "14641_2_cartpole_11_11_11_11": {
+      "class": "mdpforge.models.discounted.cartpole.Model",
+      "state_dim": 14641,
+      "requested_state_dim": 16384,
+      "action_dim": 2,
+      "nnz": 29282,
+      "config": {
+        "state_dim": 16384,
+        "action_dim": 2
+      }
+    },
+    "120_3_layered_0_8_0.008333333333333333_0.8": {
+      "class": "mdpforge.models.discounted.layered.Model",
+      "state_dim": 120,
+      "requested_state_dim": 120,
+      "action_dim": 3,
+      "nnz": 1068,
+      "config": {
+        "state_dim": 120,
+        "action_dim": 3,
+        "layers": 8,
+        "seed": 0
+      }
+    },
+    "620_10_block_0.85_10": {
+      "class": "mdpforge.models.discounted.block.Model",
+      "state_dim": 620,
+      "requested_state_dim": 625,
+      "action_dim": 10,
+      "nnz": 362305,
+      "config": {
+        "state_dim": 625,
+        "action_dim": 10
+      }
+    },
+    "100_3_wattsstrogatz_0_6_0.15_0.05_0.8": {
+      "class": "mdpforge.models.discounted.watts_strogatz.Model",
+      "state_dim": 100,
+      "requested_state_dim": 100,
+      "action_dim": 3,
+      "nnz": 1731,
+      "config": {
+        "state_dim": 100,
+        "action_dim": 3,
+        "degree": 6,
+        "rewiring_probability": 0.15,
+        "seed": 0,
+        "goal_fraction": 0.05
+      }
+    },
+    "300_10_garnet_0.85_1.0": {
+      "class": "mdpforge.models.discounted.garnet.Model",
+      "state_dim": 300,
+      "requested_state_dim": 300,
+      "action_dim": 10,
+      "nnz": 765447,
+      "config": {
+        "state_dim": 300,
+        "action_dim": 10
+      }
+    },
+    "500_2_accesscontrol": {
+      "class": "mdpforge.models.discounted.access_control.Model",
+      "state_dim": 500,
+      "requested_state_dim": 500,
+      "action_dim": 2,
+      "nnz": 253984,
+      "config": {
+        "state_dim": 500,
+        "action_dim": 2
+      }
+    },
+    "8000_3_queuenetwork_19": {
+      "class": "mdpforge.models.discounted.queue_network.Model",
+      "state_dim": 8000,
+      "requested_state_dim": 7000,
+      "action_dim": 3,
+      "nnz": 112559,
+      "config": {
+        "state_dim": 7000,
+        "action_dim": 3
+      }
+    },
+    "3025_9_tandem": {
+      "class": "mdpforge.models.discounted.tandem.Model",
+      "state_dim": 3025,
+      "requested_state_dim": 3000,
+      "action_dim": 9,
+      "nnz": 97165,
+      "config": {
+        "state_dim": 3000,
+        "action_dim": 9
+      }
+    },
+    "15488_2_trafficcontrol_1_87_0.45_0.35": {
+      "class": "mdpforge.models.discounted.traffic_control.Model",
+      "state_dim": 15488,
+      "requested_state_dim": 15600,
+      "action_dim": 2,
+      "nnz": 122850,
+      "config": {
+        "state_dim": 15600,
+        "arrival_north": 0.45,
+        "arrival_east": 0.35
+      }
+    }
+  },
+  "solvers": {
+    "mdpforge_vi": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_vi.Solver",
+      "options": {},
+      "parameters": {
+        "initial_value": null,
+        "max_iterations": 100000
+      },
+      "metadata": {
+        "display_name": "VI · mdpforge",
+        "family": "vi",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_qvi": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_qvi.Solver",
+      "options": {},
+      "parameters": {
+        "initial_q_value": null,
+        "max_iterations": 100000
+      },
+      "metadata": {
+        "display_name": "QVI · mdpforge",
+        "family": "qvi",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_mpi": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_mpi.Solver",
+      "options": {},
+      "parameters": {
+        "max_iterations": 100000,
+        "max_evaluation_iterations": 10,
+        "evaluation_precision": null
+      },
+      "metadata": {
+        "display_name": "MPI · mdpforge",
+        "family": "mpi",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_aggvi": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_aggvi.Solver",
+      "options": {},
+      "parameters": {
+        "bellman_iterations": 10,
+        "refinement": "width",
+        "norm_method": "region_size",
+        "with_norm_weights": false,
+        "n_tiles": null,
+        "max_projected_iter": 100,
+        "max_agg_iter": 100000,
+        "max_eval_iter": 100000,
+        "switch_to_vi_ratio": 0.9
+      },
+      "metadata": {
+        "display_name": "Aggregated VI · mdpforge",
+        "family": "experimental",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_aggqvi": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_aggqvi.Solver",
+      "options": {},
+      "parameters": {
+        "bellman_iterations": 50,
+        "max_projected_iter": 100,
+        "max_agg_iter": 100000,
+        "max_eval_iter": 100000,
+        "switch_to_vi_ratio": 0.9
+      },
+      "metadata": {
+        "display_name": "Aggregated QVI · mdpforge",
+        "family": "experimental",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_aggmpi": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_aggmpi.Solver",
+      "options": {},
+      "parameters": {
+        "bellman_iterations": 10,
+        "refinement": "width",
+        "n_tiles": null,
+        "max_projected_iter": 100,
+        "max_policy_iter": 100000,
+        "max_eval_iter": 100000,
+        "switch_to_vi_ratio": 0.9,
+        "max_agg_iter": 100000
+      },
+      "metadata": {
+        "display_name": "Aggregated MPI · mdpforge",
+        "family": "experimental",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_bertsekas": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_bertsekas.Solver",
+      "options": {},
+      "parameters": {
+        "beta_1": 0.1,
+        "beta_2": 0.1,
+        "n_regions": 5,
+        "max_iterations": 100000,
+        "max_evaluation_iterations": 100000
+      },
+      "metadata": {
+        "display_name": "Bertsekas adaptive PI · mdpforge",
+        "family": "experimental",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_chen": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_chen.Solver",
+      "options": {},
+      "parameters": {
+        "aggregation_iterations": 40,
+        "bellman_iterations": 100,
+        "max_iterations": 100000,
+        "step_size": 0.001
+      },
+      "metadata": {
+        "display_name": "Chen aggregated VI · mdpforge",
+        "family": "experimental",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_abate": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_abate.Solver",
+      "options": {},
+      "parameters": {
+        "verbose": false,
+        "max_policy_iterations": 100,
+        "max_value_iterations": 1000,
+        "max_error_matrix_entries": 1000,
+        "direct_threshold": 1000
+      },
+      "metadata": {
+        "display_name": "Abate · mdpforge",
+        "family": "experimental",
+        "backend": "mdpforge"
+      }
+    }
+  },
+  "environment": {
+    "python": "3.12.12",
+    "mdpforge": "0.1.0",
+    "numpy": "2.4.2",
+    "scipy": "1.17.0",
+    "threadpoolctl": "3.7.0",
+    "backends": {}
+  },
+  "machine": {
+    "os": "Windows",
+    "os_release": "11",
+    "architecture": "AMD64",
+    "logical_cpu_count": 20,
+    "thread_environment": {
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "MKL_NUM_THREADS": null,
+      "BLIS_NUM_THREADS": null,
+      "VECLIB_MAXIMUM_THREADS": null,
+      "NUMEXPR_NUM_THREADS": null
+    },
+    "thread_pools": [
+      {
+        "user_api": "blas",
+        "internal_api": "mkl",
+        "num_threads": 14,
+        "prefix": "mkl_rt",
+        "filepath": "C:\\Users\\orsof\\anaconda3\\envs\\benchmark\\Library\\bin\\mkl_rt.2.dll",
+        "version": "2025.3-Product",
+        "threading_layer": "intel"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 20,
+        "prefix": "libiomp",
+        "filepath": "C:\\Users\\orsof\\anaconda3\\envs\\benchmark\\Library\\bin\\libiomp5md.dll",
+        "version": null
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 20,
+        "prefix": "libomp",
+        "filepath": "C:\\Users\\orsof\\anaconda3\\envs\\benchmark\\Library\\bin\\libomp.dll",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 20,
+        "prefix": "libscipy_openblas",
+        "filepath": "C:\\Users\\orsof\\anaconda3\\envs\\benchmark\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-64eda39e79589aedb16f58e5547eb599.dll",
+        "version": "0.3.30",
+        "threading_layer": "pthreads",
+        "architecture": "Haswell"
+      }
+    ],
+    "capture_scope": "benchmark process before solver execution",
+    "numpy_build": {
+      "Compilers": {
+        "c": {
+          "name": "msvc",
+          "linker": "link",
+          "version": "19.44.35222",
+          "commands": "cl.exe"
+        },
+        "cython": {
+          "name": "cython",
+          "linker": "cython",
+          "version": "3.2.4",
+          "commands": "cython"
+        },
+        "c++": {
+          "name": "msvc",
+          "linker": "link",
+          "version": "19.44.35222",
+          "commands": "cl.exe"
+        }
+      },
+      "Machine Information": {
+        "host": {
+          "cpu": "x86_64",
+          "family": "x86_64",
+          "endian": "little",
+          "system": "windows"
+        },
+        "build": {
+          "cpu": "x86_64",
+          "family": "x86_64",
+          "endian": "little",
+          "system": "windows"
+        }
+      },
+      "Build Dependencies": {
+        "blas": {
+          "name": "blas",
+          "found": true,
+          "version": "3.9.0",
+          "detection method": "pkgconfig",
+          "include directory": "C:/Users/orsof/anaconda3/envs/benchmark/Library/include",
+          "lib directory": "C:/Users/orsof/anaconda3/envs/benchmark/Library/lib",
+          "openblas configuration": "unknown",
+          "pc file directory": "C:/Users/orsof/anaconda3/envs/benchmark/Library/lib/pkgconfig"
+        },
+        "lapack": {
+          "name": "lapack",
+          "found": true,
+          "version": "3.9.0",
+          "detection method": "pkgconfig",
+          "include directory": "C:/Users/orsof/anaconda3/envs/benchmark/Library/include",
+          "lib directory": "C:/Users/orsof/anaconda3/envs/benchmark/Library/lib",
+          "openblas configuration": "unknown",
+          "pc file directory": "C:/Users/orsof/anaconda3/envs/benchmark/Library/lib/pkgconfig"
+        }
+      },
+      "Python Information": {
+        "path": "C:/Users/orsof/anaconda3/envs/benchmark/python.exe",
+        "version": "3.12"
+      },
+      "SIMD Extensions": {
+        "baseline": [
+          "X86_V2"
+        ],
+        "found": [
+          "X86_V3"
+        ]
+      }
+    }
+  },
+  "code": {
+    "git": {
+      "commit": "4150349a04d87737abf900509265b512ea109a01",
+      "dirty": true
+    }
+  },
+  "results_file": "bench_2026-11-28_16-03-59_343349.csv"
+}

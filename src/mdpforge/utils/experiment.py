@@ -217,6 +217,9 @@ def capture_experiment(
     model_metadata = {}
     for model in models:
         get_config = getattr(model, "get_config", None)
+        model_class = type(model)
+        module = inspect.getmodule(model_class)
+        metadata = getattr(module, "METADATA", None)
         model_metadata[model.name] = {
             "class": _qualified_name(model),
             "state_dim": int(model.state_dim),
@@ -229,6 +232,10 @@ def capture_experiment(
                 get_config() if callable(get_config) else model_config(model)
             ),
         }
+        if getattr(module, "Model", None) is model_class and isinstance(metadata, dict):
+            category = metadata.get("category")
+            if isinstance(category, str):
+                model_metadata[model.name]["category"] = category
     solver_metadata = {
         name: _solver_metadata(constructor, options, criterion)
         for name, (constructor, options) in solvers.items()

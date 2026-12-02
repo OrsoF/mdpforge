@@ -2,6 +2,7 @@
 
 import csv
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,8 +12,10 @@ import numpy as np
 from mdpforge.utils.analysis import (
     _aggregate_rows,
     _performance_ratios,
+    _result_dashboard,
     _scaling_statistics,
 )
+from mdpforge.utils.catalogue import _recorded_model_recipes
 from mdpforge.utils.persistence import BENCHMARKS_PATH
 
 _FIELD_TYPES = {
@@ -31,6 +34,20 @@ _FIELD_TYPES = {
 _REQUIRED_FIELDS = {"model", "solver", "status", "runtime", "discount", "epsilon"}
 
 
+def _filter_names(value, field):
+    """Normalize an optional name or sequence of names to a set."""
+    if value is None:
+        return None
+    values = [value] if isinstance(value, str) else value
+    if (
+        not isinstance(values, Sequence)
+        or not values
+        or any(not isinstance(name, str) or not name.strip() for name in values)
+    ):
+        raise ValueError(f"{field} must be a string or nonempty sequence of strings")
+    return set(values)
+
+
 @dataclass
 class BenchmarkResult:
     """A run's rows and captured experiment metadata, independent of Benchmark.
@@ -41,6 +58,89 @@ class BenchmarkResult:
 
     rows: list[dict]
     experiment: dict | None = None
+
+    def filter(
+        self,
+        *,
+        solver: str | Sequence[str] | None = None,
+        model: str | Sequence[str] | None = None,
+        solver_family: str | Sequence[str] | None = None,
+        model_category: str | Sequence[str] | None = None,
+    ) -> "BenchmarkResult":
+        """Return a result containing the matching models and solvers.
+
+        Each filter accepts a string, a nonempty sequence of strings, or None.
+        solver: registered solver IDs.
+        model: instance names or catalogue IDs recorded by the manifest.
+        solver_family: families from the solver metadata, such as "vi".
+        model_category: task categories, such as "navigation".
+        Filters combine with AND and names within a filter combine with OR.
+        Missing metadata excludes an item from metadata filters. A selection
+        with no matching trials yields an empty result.
+        """
+        solver = _filter_names(solver, "solver")
+        model = _filter_names(model, "model")
+        solver_family = _filter_names(solver_family, "solver_family")
+        model_category = _filter_names(model_category, "model_category")
+        experiment = self.experiment or {}
+        models = experiment.get("models", {})
+        solvers = experiment.get("solvers", {})
+
+        model_names = models.keys() | {row["model"] for row in self.rows}
+        if model is not None or model_category is not None:
+            recipes = dict(
+                _recorded_model_recipes(
+                    models, resolve_categories=model_category is not None
+                )
+            )
+            selected = set()
+            for name in model_names:
+                recipe, category = recipes.get(name, (None, None))
+                if model is not None and name not in model and recipe not in model:
+                    continue
+                if model_category is None or category in model_category:
+                    selected.add(name)
+            model_names = selected
+
+        solver_names = solvers.keys() | {row["solver"] for row in self.rows}
+        if solver is not None:
+            solver_names &= solver
+        if solver_family is not None:
+            solver_names = {
+                name
+                for name in solver_names
+                if (solvers.get(name, {}).get("metadata") or {}).get("family")
+                in solver_family
+            }
+
+        rows = [
+            row.copy()
+            for row in self.rows
+            if row["model"] in model_names and row["solver"] in solver_names
+        ]
+        if self.experiment is not None:
+            experiment = {
+                **experiment,
+                "models": {
+                    name: models[name] for name in models if name in model_names
+                },
+                "solvers": {
+                    name: solvers[name] for name in solvers if name in solver_names
+                },
+            }
+            study = experiment.get("study")
+            if (model is not None or model_category is not None) and (
+                study and study.get("type") == "scaling"
+            ):
+                experiment["study"] = {
+                    **study,
+                    "selected_models": [
+                        name for name in study["models"] if name in model_names
+                    ],
+                }
+        else:
+            experiment = None
+        return BenchmarkResult(rows=rows, experiment=experiment)
 
     def to_dataframe(self):
         """Return raw trials as a pandas DataFrame (pandas optional)."""
@@ -56,6 +156,14 @@ class BenchmarkResult:
         return pd.DataFrame(
             [aggregated[model, solver] for model in models for solver in solvers]
         )
+
+    def dashboard(self, *, reference: str | None = None):
+        """Return an HTML dashboard with solver comparisons, plots, and method inventory.
+
+        reference: registered solver ID; None uses the first solver in the rows.
+        Holm is applied separately across opponents for each statistical test.
+        """
+        return _result_dashboard(self, reference=reference)
 
     def solver_summary(self, *, reference=None):
         """Compare model coverage, runtime, and speedup against a fixed solver.
@@ -113,6 +221,37 @@ class BenchmarkResult:
             )
         return pd.DataFrame(records)
 
+    def paired_sign_test(self, *, reference: str, tolerance=0.05):
+        """Return model outcome counts and exact two-sided p-values per opponent.
+
+        reference: registered solver ID whose wins and losses are counted.
+        tolerance: finite nonnegative fraction of the faster validated median.
+        Two recorded failures count as a tie. Missing outcomes and ties are
+        excluded from the test. Raw p-values are NaN without decisive outcomes.
+        """
+        from mdpforge.utils.tournament import _paired_sign_test
+
+        return _paired_sign_test(
+            self.rows, self.experiment, reference=reference, tolerance=tolerance
+        )
+
+    def paired_wilcoxon_test(self, *, reference: str, require_validation=True):
+        """Test paired log-speedups against a fixed solver using two-sided Wilcoxon.
+
+        reference: registered solver ID whose median runtime is the denominator.
+        require_validation: True requires every repeat to pass its certificate.
+        Equal runtimes are excluded from the test. Raw p-values are NaN without
+        any nonzero difference.
+        """
+        from mdpforge.utils.tournament import _paired_wilcoxon_test
+
+        return _paired_wilcoxon_test(
+            self.rows,
+            self.experiment,
+            reference=reference,
+            require_validation=require_validation,
+        )
+
     def scaling_summary(self, *, reference=None):
         """Summarize instance runtimes and paired speedups by actual state dimension.
 
@@ -166,6 +305,25 @@ class BenchmarkResult:
             show=show,
         )
 
+    def plot_speedup(self, *, solver: str, require_validation=True, ax=None, show=True):
+        """Plot paired model speedups and their geometric mean for each competitor.
+
+        solver: registered solver ID whose median runtime is the denominator.
+        require_validation: True requires every repeat to pass its certificate.
+        ax: Matplotlib axes, or None to create a figure.
+        show: True displays the figure; False only returns (figure, axes).
+        """
+        from mdpforge.utils.analysis import plot_speedup
+
+        return plot_speedup(
+            self.rows,
+            self.experiment,
+            solver=solver,
+            require_validation=require_validation,
+            ax=ax,
+            show=show,
+        )
+
     def plot_runtime_distribution(self, *, solver_labels=None, ax=None, show=True):
         """Plot the share of all models below each eligible median runtime.
 
@@ -202,18 +360,19 @@ class BenchmarkResult:
             show=show,
         )
 
-    def plot_pairwise_wins(self, *, tolerance=0.05, ax=None, show=True):
+    def plot_pairwise_wins(self, *, tolerance=0.05, ax=None, cax=None, show=True):
         """Plot each row solver's win rate against each column solver.
 
         tolerance: nonnegative finite fraction; draws allow this runtime gap
             relative to the faster validated median.
         ax: Matplotlib axes, or None to create a figure.
+        cax: Matplotlib colorbar axes, or None to allocate them automatically.
         show: True displays the figure; False returns (figure, axes) without displaying.
         """
         from mdpforge.utils.tournament import plot_pairwise_wins
 
         return plot_pairwise_wins(
-            self.rows, self.experiment, tolerance=tolerance, ax=ax, show=show
+            self.rows, self.experiment, tolerance=tolerance, ax=ax, cax=cax, show=show
         )
 
     def plot_elo(
@@ -263,12 +422,15 @@ class BenchmarkResult:
             self.rows, self.experiment, solver_labels=solver_labels, ax=ax, show=show
         )
 
-    def plot_heat(self, *, reference=None, metric="speedup", ax=None, show=True):
+    def plot_heat(
+        self, *, reference=None, metric="speedup", ax=None, cax=None, show=True
+    ):
         """Plot eligible medians or speedups; failed or missing trials mark FAIL.
 
         reference: registered solver ID; None uses the first solver in the rows.
         metric: "speedup" or "runtime" (seconds).
         ax: Matplotlib axes, or None to create a figure.
+        cax: Matplotlib colorbar axes, or None to allocate them automatically.
         show: True displays the figure; False only returns (figure, axes).
 
         Rows are grouped by family (VI, PI, MPI, LP), method, backend and variant.
@@ -283,6 +445,7 @@ class BenchmarkResult:
             reference=reference,
             metric=metric,
             ax=ax,
+            cax=cax,
             show=show,
         )
 

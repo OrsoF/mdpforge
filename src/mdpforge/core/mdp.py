@@ -10,6 +10,15 @@ from mdpforge.utils.persistence import (
 )
 
 
+def _validate_criterion(criterion: str) -> None:
+    if not isinstance(criterion, str) or criterion not in (
+        "discounted",
+        "total",
+        "average",
+    ):
+        raise ValueError("criterion must be 'discounted', 'total' or 'average'")
+
+
 class MDP:
     """Finite MDP with shared construction, validation and cache utilities.
 
@@ -36,15 +45,28 @@ class MDP:
         return model_config(self)
 
     @classmethod
-    def from_matrices(cls, name: str, transition_matrix, reward_matrix) -> "MDP":
+    def from_matrices(
+        cls,
+        name: str,
+        transition_matrix,
+        reward_matrix,
+        *,
+        criterion: str | None = None,
+        terminal_states=None,
+    ) -> "MDP":
         """Create a validated MDP with CSR transitions and NumPy rewards.
 
-        Transitions are ordered (action, current_state, next_state), with one
-        (S, S) matrix per action. Rewards have shape (S, A) and determine the
-        dimensions. The returned model is ready for solvers and benchmarks.
+        transition_matrix: One (S, S) matrix per action.
+        reward_matrix: An (S, A) matrix that determines the dimensions.
+        criterion: discounted, total, average or None to use the class default.
+        terminal_states: Optional iterable of integer indices for criterion="total".
         """
         if not isinstance(name, str) or not name.strip():
             raise ValueError("MDP name must be a nonempty string.")
+        if criterion is not None:
+            _validate_criterion(criterion)
+        if terminal_states is not None and criterion != "total":
+            raise ValueError("terminal_states is only used with criterion='total'")
 
         rewards = (
             reward_matrix.toarray()
@@ -63,6 +85,10 @@ class MDP:
             csr_matrix(matrix, dtype=float) for matrix in transition_matrix
         ]
         model.test_model()
+        if criterion is not None:
+            model.supported_criteria = frozenset({criterion})
+        if terminal_states is not None:
+            model.terminal_states = tuple(terminal_states)
         return model
 
     def create_model(

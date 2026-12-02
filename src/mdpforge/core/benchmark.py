@@ -8,7 +8,7 @@ from time import perf_counter
 import numpy as np
 
 from mdpforge.core.benchmark_result import BenchmarkResult
-from mdpforge.core.mdp import MDP
+from mdpforge.core.mdp import MDP, _validate_criterion
 from mdpforge.core.solve_result import SolveResult
 from mdpforge.core.validation import average_bellman_residual, validate_result
 from mdpforge.models import discounted, total
@@ -28,6 +28,13 @@ from mdpforge.utils.experiment import (
     _solver_trial,
     capture_experiment,
 )
+
+_MODEL_CATALOGUES = {"discounted": discounted, "total": total, "average": discounted}
+_SOLVER_CATALOGUES = {
+    "discounted": discounted_solvers,
+    "total": total_solvers,
+    "average": average_solvers,
+}
 
 
 def _same_options(left, right):
@@ -68,8 +75,7 @@ class Benchmark:
     """
 
     def __init__(self, criterion="discounted"):
-        if criterion not in ("discounted", "total", "average"):
-            raise ValueError("criterion must be 'discounted', 'total' or 'average'")
+        _validate_criterion(criterion)
         self.criterion = criterion
         self._mdps: list[MDP] = []
         self._solvers = {}  # unique key -> (solver class/function, options)
@@ -189,10 +195,13 @@ class Benchmark:
                     )
                 if verbose:
                     print(f"Creating MDP {model!r} from matrices...", flush=True)
-                model = MDP.from_matrices(model, transitions, reward)
-                model.supported_criteria = frozenset({self.criterion})
-                if terminal_states is not None:
-                    model.terminal_states = tuple(terminal_states)
+                model = MDP.from_matrices(
+                    model,
+                    transitions,
+                    reward,
+                    criterion=self.criterion,
+                    terminal_states=terminal_states,
+                )
         elif transitions is not None or reward is not None:
             raise ValueError("Pass a name when providing transitions and reward.")
         elif terminal_states is not None:
@@ -293,6 +302,35 @@ class Benchmark:
             ("rooms", "mountain", "garnet"), size="small", verbose=verbose
         )
 
+    def add_diverse_mdps(self, size: str):
+        """Add the 12 JAIR models for discounted or average reward; return self.
+
+        size: "tiny", "small", "medium" or "large" for all 12 models.
+        """
+        if self.criterion == "total":
+            raise ValueError(
+                "The JAIR model selection supports only 'discounted' and 'average'"
+            )
+        if size not in ("tiny", "small", "medium", "large"):
+            raise ValueError("size must be 'tiny', 'small', 'medium' or 'large'")
+        return self.add_mdp(
+            (
+                "rooms",
+                "frozen",
+                "mountain",
+                "cartpole",
+                "layered",
+                "block",
+                "watts_strogatz",
+                "garnet",
+                "access_control",
+                "queue_network",
+                "tandem",
+                "traffic_control",
+            ),
+            size=size,
+        )
+
     def select_mdps_random(
         self, n: int, *, size: str | None = "small", seed: int | None = 0, verbose=False
     ):
@@ -323,17 +361,11 @@ class Benchmark:
 
     def _model_catalogue(self):
         """Return the model catalogue selected by this benchmark."""
-        return {"discounted": discounted, "total": total, "average": discounted}[
-            self.criterion
-        ]
+        return _MODEL_CATALOGUES[self.criterion]
 
     def _solver_catalogue(self):
         """Return the solver catalogue selected by this benchmark."""
-        return {
-            "discounted": discounted_solvers,
-            "total": total_solvers,
-            "average": average_solvers,
-        }[self.criterion]
+        return _SOLVER_CATALOGUES[self.criterion]
 
     def add_solver(
         self,

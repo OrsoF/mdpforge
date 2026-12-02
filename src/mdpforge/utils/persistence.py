@@ -13,11 +13,17 @@ from zipfile import BadZipFile
 import numpy as np
 from scipy.sparse import csr_matrix
 
-# Keep generated research data in the working directory, including wheel installs.
 ARTIFACTS_PATH = Path.cwd() / "artifacts"
-BENCHMARKS_PATH = ARTIFACTS_PATH / "benchmark"
 SAVED_MODELS_PATH = ARTIFACTS_PATH / "saved_models"
 SAVED_VALUE_FUNCTIONS_PATH = ARTIFACTS_PATH / "saved_value_functions"
+
+_SOURCE_DIRECTORY = Path(__file__).resolve().parents[2]
+_CHECKOUT_ROOT = _SOURCE_DIRECTORY.parent
+BENCHMARKS_PATH = (
+    _CHECKOUT_ROOT / "artifacts" / "benchmark"
+    if _SOURCE_DIRECTORY.name == "src" and (_CHECKOUT_ROOT / "pyproject.toml").is_file()
+    else ARTIFACTS_PATH / "benchmark"
+)
 
 CACHE_MODES = frozenset({"readwrite", "readonly", "refresh", "off"})
 

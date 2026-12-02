@@ -1,8 +1,188 @@
 """Aggregate and plot benchmark measurements with optional Matplotlib."""
 
+from base64 import b64encode
 from collections import Counter
+from html import escape
+from inspect import getdoc, getmembers
+from io import BytesIO
 
 import numpy as np
+
+from mdpforge.utils.catalogue import _recorded_model_recipes
+
+
+def holm_adjust(p_values):
+    """Return Holm-adjusted p-values in the original order.
+
+    p_values: one-dimensional probabilities in [0, 1], one per comparison.
+    NaNs stay NaN and still count toward the size of the comparison family.
+    """
+    values = np.asarray(p_values, dtype=float)
+    if values.ndim != 1 or np.any((values < 0) | (values > 1)):
+        raise ValueError("p_values must be a one-dimensional sequence in [0, 1] or NaN")
+
+    tested = np.flatnonzero(~np.isnan(values))
+    order = tested[np.argsort(values[tested])]
+    ranked = values[order] * (values.size - np.arange(order.size))
+    adjusted = np.full_like(values, np.nan)
+    adjusted[order] = np.minimum(np.maximum.accumulate(ranked), 1.0)
+    return adjusted
+
+
+class _DashboardHTML(str):
+    """An HTML string with a rich display representation."""
+
+    def _repr_html_(self):
+        return str(self)
+
+
+def _dashboard_plots(result, *, reference):
+    """Draw the existing plots in equal slots and embed the combined figure."""
+    import matplotlib.pyplot as plt
+
+    execution_panels = 1 + any("validation_status" in row for row in result.rows)
+    plots = [
+        (result.plot_speedup, {"solver": reference}, 1),
+        (result.plot_performance_profile, {}, 1),
+        (result.plot_average_rank, {}, 1),
+        (result.plot_pairwise_wins, {}, 1),
+        (result.plot_elo, {}, 1),
+        (result.plot_runtime_distribution, {}, 1),
+        (result.plot_status, {}, execution_panels),
+        (result.plot_heat, {"reference": reference}, 1),
+    ]
+    notes = []
+    study = (result.experiment or {}).get("study") or {}
+    if study.get("type") == "scaling":
+        plots.append((result.plot_scaling, {"reference": reference}, 1))
+    else:
+        notes.append("Scaling requires results from a ScalingBenchmark.")
+
+    n_panels = sum(panels for _, _, panels in plots)
+    n_rows = (n_panels + 1) // 2
+    with plt.ioff():
+        fig = plt.figure(figsize=(20, 5.6 * n_rows), layout="constrained")
+        try:
+            # Every panel has the same data area and a separate colorbar slot.
+            grid = fig.add_gridspec(n_rows, 4, width_ratios=(1, 0.045, 1, 0.045))
+            panel = 0
+            for plot, options, panels in plots:
+                axes = []
+                for index in range(panel, panel + panels):
+                    row, column = divmod(index, 2)
+                    axes.append(fig.add_subplot(grid[row, 2 * column]))
+                panel += panels
+                ax = axes if plot == result.plot_status else axes[0]
+                cax = None
+                if plot in (result.plot_heat, result.plot_pairwise_wins):
+                    cax = fig.add_subplot(grid[row, 2 * column + 1])
+                    options["cax"] = cax
+                try:
+                    plot(**options, ax=ax, show=False)
+                except (ValueError, RuntimeError) as error:
+                    for axis in axes:
+                        fig.delaxes(axis)
+                    if cax is not None:
+                        fig.delaxes(cax)
+                    notes.append(f"{plot.__name__}: {error}")
+                else:
+                    if plot in (
+                        result.plot_performance_profile,
+                        result.plot_runtime_distribution,
+                    ):
+                        axes[0].legend(
+                            loc="upper center",
+                            bbox_to_anchor=(0.5, -0.17),
+                            ncols=2,
+                            frameon=False,
+                            fontsize=9,
+                        )
+            with BytesIO() as buffer:
+                fig.savefig(buffer, format="png", dpi=110)
+                source = b64encode(buffer.getvalue()).decode("ascii")
+        finally:
+            plt.close(fig)
+
+    details = "".join(f"<li>{escape(note)}</li>" for note in notes)
+    return (
+        "<h3>Plots</h3>"
+        f'<img src="data:image/png;base64,{source}" alt="Benchmark plots" '
+        'style="display:block;max-width:100%;height:auto">'
+        + (f"<ul>{details}</ul>" if details else "")
+    )
+
+
+def _result_dashboard(result, *, reference):
+    """Render the available methods, results, and figures as tables."""
+    import pandas as pd
+
+    methods = [
+        (f"{name}()", (getdoc(method) or "").partition("\n")[0])
+        for name, method in getmembers(type(result), predicate=callable)
+        if not name.startswith("_")
+    ]
+    methods.append(("holm_adjust()", getdoc(holm_adjust).partition("\n")[0]))
+    inventory = pd.DataFrame(methods, columns=["Method", "Description"])
+    sections = ["<h2>Benchmark dashboard</h2>"]
+    if result.rows:
+        reference = result.rows[0]["solver"] if reference is None else reference
+        summary = result.solver_summary(reference=reference).set_index("solver")
+        tables = {
+            "Execution": summary[
+                ["models_solved", "n_models", "median_runtime"]
+            ].rename(
+                columns={
+                    "models_solved": "Completed models",
+                    "n_models": "Models",
+                    "median_runtime": "Median time (s)",
+                }
+            ),
+        }
+        solvers = set(summary.index) | set((result.experiment or {}).get("solvers", {}))
+        sections.append(f"<h3>Solver results · Reference {escape(reference)}</h3>")
+        if len(solvers) > 1:
+            signs = result.paired_sign_test(reference=reference).set_index("solver")
+            wilcoxon = result.paired_wilcoxon_test(reference=reference).set_index(
+                "solver"
+            )
+            for table in (signs, wilcoxon):
+                table["p_value_holm"] = holm_adjust(table["p_value"])
+            tables["Sign test"] = signs
+            tables["Wilcoxon"] = wilcoxon
+            sections.append(
+                "<p>Sign-test wins and Wilcoxon speedups above 1× favor the reference. "
+                "Holm is applied separately within each test.</p>"
+            )
+        results = pd.concat(tables, axis=1).rename(
+            columns={
+                "wins": "Wins",
+                "losses": "Losses",
+                "ties": "Ties",
+                "missing": "Missing",
+                "n_compared": "Pairs",
+                "n_nonzero": "Nonzero",
+                "median_speedup": "Median speedup",
+                "statistic": "W",
+                "p_value": "Raw p",
+                "p_value_holm": "Holm p",
+            },
+            level=1,
+        )
+        sections.extend(
+            [
+                '<div style="overflow-x:auto">',
+                results.to_html(border=0, float_format="{:.4g}".format, na_rep="—"),
+                "</div>",
+            ]
+        )
+        sections.append(_dashboard_plots(result, reference=reference))
+    else:
+        sections.append("<p>No benchmark trials to summarize.</p>")
+
+    sections.extend(
+        ["<h3>Method inventory</h3>", inventory.to_html(index=False, border=0)]
+    )
+    return _DashboardHTML("".join(sections))
 
 
 def _aggregate_rows(rows, experiment=None, *, require_validation=False):
@@ -106,7 +286,8 @@ def _scaling_statistics(rows, experiment, *, reference=None):
         raise ValueError("Scaling manifest has no registered models or sizes")
 
     observed, solvers, cells = _aggregate_rows(rows, experiment)
-    if set(observed) - set(instances):
+    selected_models = set(study.get("selected_models", instances))
+    if set(observed) - selected_models or selected_models - instances.keys():
         raise ValueError(
             "Benchmark contains models not registered in the scaling study"
         )
@@ -122,9 +303,10 @@ def _scaling_statistics(rows, experiment, *, reference=None):
         size = entry["state_dim"]
         if size not in by_size:
             raise ValueError(f"Unexpected state dimension {size} for {model!r}")
-        metadata = model_metadata.get(model, {})
-        if metadata.get("state_dim") != size or "nnz" not in metadata:
-            raise ValueError(f"Missing dimension or nnz metadata for {model!r}")
+        if model in selected_models:
+            metadata = model_metadata.get(model, {})
+            if metadata.get("state_dim") != size or "nnz" not in metadata:
+                raise ValueError(f"Missing dimension or nnz metadata for {model!r}")
         requested = entry.get("requested_state_dim", size)
         if requested not in by_request:
             raise ValueError(f"Unexpected requested state dimension {requested}")
@@ -140,7 +322,9 @@ def _scaling_statistics(rows, experiment, *, reference=None):
 
     records = []
     for size in sorted(by_size):
-        names = by_size[size]
+        names = [name for name in by_size[size] if name in selected_models]
+        if not names:
+            continue
         nnz = [model_metadata[name]["nnz"] for name in names]
         for solver in solvers:
             times = np.array([runtime(name, solver) for name in names], dtype=float)
@@ -220,6 +404,7 @@ def plot_heat(
     reference=None,
     metric="speedup",
     ax=None,
+    cax=None,
     show=True,
 ):
     """Plot median runtimes or speedups, marking incomplete pairs as FAIL.
@@ -312,7 +497,7 @@ def plot_heat(
             else:
                 label = f"{values[i, j]:.3g} s"
             ax.text(j, i, label, ha="center", va="center", fontsize=9)
-    fig.colorbar(im, ax=ax, label=color_label)
+    fig.colorbar(im, ax=ax, cax=cax, label=color_label)
     notes = []
     for marker, explanation in (
         (" · GS", "GS = Gauss-Seidel"),
@@ -322,12 +507,16 @@ def plot_heat(
     ):
         if any(marker in label for label in labels):
             notes.append(explanation)
+    layout_rect = (0, 0, 1, 1)
     if notes:
         lines = ["; ".join(notes[i : i + 2]) for i in range(0, len(notes), 2)]
-        fig.text(0.5, 0.01, "\n".join(lines), ha="center", va="bottom", fontsize=8)
-        fig.tight_layout(rect=(0, 0.05 * len(lines), 1, 1))
-    else:
-        fig.tight_layout()
+        if cax is None:
+            fig.text(0.5, 0.01, "\n".join(lines), ha="center", va="bottom", fontsize=8)
+            layout_rect = (0, 0.05 * len(lines), 1, 1)
+        else:
+            ax.set_xlabel("MDP\n" + "\n".join(lines))
+    if fig.get_layout_engine() is None:
+        fig.tight_layout(rect=layout_rect)
     if show:
         plt.show()
     return fig, ax
@@ -460,6 +649,135 @@ def plot_performance_profile(
     return fig, ax
 
 
+def _paired_speedups(results, experiment, *, reference, require_validation):
+    """Return per-model runtime ratios against a registered reference solver."""
+    if type(require_validation) is not bool:
+        raise ValueError("require_validation must be True or False")
+    models, solvers, aggregated = _aggregate_rows(
+        results, experiment, require_validation=require_validation
+    )
+    model_records = (experiment or {}).get("models", {})
+    models = list(dict.fromkeys([*model_records, *models]))
+    solvers = list(dict.fromkeys([*(experiment or {}).get("solvers", {}), *solvers]))
+    if reference not in solvers:
+        raise ValueError(f"Unknown solver: {reference!r}")
+    if len(solvers) < 2:
+        raise ValueError("Paired speedups need at least two solvers")
+
+    times = np.array(
+        [
+            [
+                aggregated.get((model, name), {}).get("median_runtime", np.nan)
+                for model in models
+            ]
+            for name in solvers
+        ]
+    )
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+        speedups = times / times[solvers.index(reference)]
+    speedups[~np.isfinite(speedups) | (speedups <= 0)] = np.nan
+    return models, dict(zip(solvers, speedups))
+
+
+def plot_speedup(
+    results, experiment=None, *, solver, require_validation=True, ax=None, show=True
+):
+    """Plot competitor-to-target runtime ratios for models with eligible medians."""
+    models, ratios = _paired_speedups(
+        results, experiment, reference=solver, require_validation=require_validation
+    )
+    ordered, labels = _ordered_solver_labels(ratios, experiment)
+    target_index = ordered.index(solver)
+    target_label = labels.pop(target_index)
+    ordered.pop(target_index)
+    speedups = np.array([ratios[name] for name in ordered])
+    paired = np.isfinite(speedups)
+    counts = paired.sum(axis=1)
+
+    model_records = (experiment or {}).get("models", {})
+    recipes = dict(_recorded_model_recipes(model_records, resolve_categories=True))
+    categories = np.array(
+        [recipes.get(model, (None, None))[1] or "uncategorized" for model in models]
+    )
+    positions = np.arange(len(labels))
+    point_positions = np.full_like(speedups, np.nan)
+    means = np.full(len(labels), np.nan)
+    for index, mask in enumerate(paired):
+        count = counts[index]
+        if count:
+            offsets = np.linspace(-0.23, 0.10, count) if count > 1 else 0
+            point_positions[index, mask] = positions[index] + offsets
+            means[index] = np.exp(np.log(speedups[index, mask]).mean())
+
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter, LogLocator
+
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(9, max(3.4, 0.56 * len(labels) + 2.0)))
+    else:
+        fig = ax.figure
+
+    palette = plt.get_cmap("tab10").colors
+    visible_categories = 0
+    for index, category in enumerate(sorted(set(categories))):
+        mask = paired & (categories == category)
+        if mask.any():
+            color = (
+                "#64748b"
+                if category == "uncategorized"
+                else palette[index % len(palette)]
+            )
+            ax.scatter(
+                speedups[mask],
+                point_positions[mask],
+                color=color,
+                s=30,
+                alpha=0.85,
+                label=category.replace("_", " ").capitalize(),
+                zorder=3,
+            )
+            visible_categories += 1
+    has_pairs = counts > 0
+    if has_pairs.any():
+        ax.scatter(
+            means[has_pairs],
+            positions[has_pairs] + 0.28,
+            marker="D",
+            color="#334155",
+            s=35,
+            label="Geometric mean",
+            zorder=4,
+        )
+        ax.legend(
+            loc="upper center",
+            bbox_to_anchor=(0.5, -0.19),
+            ncols=min(4, visible_categories + 1),
+            columnspacing=1.3,
+            handletextpad=0.5,
+            frameon=False,
+        )
+
+    ax.set_xscale("log")
+    ax.axvline(1, color="#64748b", linestyle="--", linewidth=1)
+    ax.xaxis.set_major_locator(LogLocator(base=10, subs=(1, 2, 5)))
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}×"))
+    ax.set_yticks(
+        positions,
+        [f"{label}  (n={count}/{len(models)})" for label, count in zip(labels, counts)],
+    )
+    ax.set_ylim(len(labels) - 0.5, -0.5)
+    ax.set_xlabel(f"Competitor runtime / {target_label} runtime")
+    ax.set_title(f"Relative runtime performance of {target_label}", loc="left")
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.set_axisbelow(True)
+    ax.grid(axis="x", alpha=0.25)
+    if fig.get_layout_engine() is None:
+        fig.tight_layout()
+    if show:
+        plt.show()
+    return fig, ax
+
+
 def plot_runtime_distribution(
     results, experiment=None, *, solver_labels=None, ax=None, show=True
 ):
@@ -537,7 +855,8 @@ def plot_runtime_distribution(
         )
     ax.grid(alpha=0.3)
     ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1), frameon=False)
-    fig.tight_layout()
+    if fig.get_layout_engine() is None:
+        fig.tight_layout()
     if show:
         plt.show()
     return fig, ax
@@ -573,8 +892,8 @@ def _average_ranks(results, experiment):
     return labels, rankdata(times, method="average", axis=1), len(models)
 
 
-def _bootstrap_rank_intervals(ranks, averages, confidence, n_bootstrap, seed):
-    """Estimate rank intervals and a simultaneous margin for pairwise differences."""
+def _bootstrap_rank_intervals(ranks, confidence, n_bootstrap, seed):
+    """Estimate rank intervals by resampling whole models."""
     rng = np.random.default_rng(seed)
     n_models, n_solvers = ranks.shape
     samples = np.empty((n_bootstrap, n_solvers))
@@ -583,10 +902,7 @@ def _bootstrap_rank_intervals(ranks, averages, confidence, n_bootstrap, seed):
         sample[:] = ranks[indices].mean(axis=0)
 
     tail = (1 - confidence) / 2
-    lower, upper = np.quantile(samples, [tail, 1 - tail], axis=0)
-    # The range of the centered means is the maximum absolute pairwise error.
-    margin = np.quantile(np.ptp(samples - averages, axis=1), confidence)
-    return lower, upper, margin
+    return np.quantile(samples, [tail, 1 - tail], axis=0)
 
 
 def plot_average_rank(
@@ -599,11 +915,7 @@ def plot_average_rank(
     ax=None,
     show=True,
 ):
-    """Plot model-weighted average ranks and highlight unresolved leader comparisons.
-
-    Only models with at least one eligible solver contribute to the ranking.
-    Bootstrap intervals and comparisons use paired resampling of whole models.
-    """
+    """Plot average ranks across eligible models with paired bootstrap intervals."""
     if not isinstance(confidence, (float, np.floating)) or not 0 < confidence < 1:
         raise ValueError("confidence must be between zero and one, exclusive")
     if type(n_bootstrap) is not int or n_bootstrap < 2:
@@ -618,7 +930,6 @@ def plot_average_rank(
     ranks = ranks[:, order]
     n_ranked, n_solvers = ranks.shape
     positions = np.arange(n_solvers)
-    highlighted = np.zeros(n_solvers, dtype=bool)
 
     import matplotlib.pyplot as plt
     from matplotlib.ticker import MaxNLocator
@@ -630,9 +941,7 @@ def plot_average_rank(
 
     subtitle = f"{n_ranked} of {n_models} models ranked"
     if n_ranked >= 2:
-        lower, upper, margin = _bootstrap_rank_intervals(
-            ranks, averages, confidence, n_bootstrap, seed
-        )
+        lower, upper = _bootstrap_rank_intervals(ranks, confidence, n_bootstrap, seed)
         ax.hlines(
             positions,
             lower,
@@ -641,22 +950,11 @@ def plot_average_rank(
             linewidth=2,
             label=f"{100 * confidence:g}% bootstrap CI",
         )
-        if n_solvers > 1:
-            highlighted = averages - averages[0] <= margin
-            ax.scatter(
-                averages[highlighted],
-                positions[highlighted],
-                color="#1d4ed8",
-                label="Leader or inconclusive comparison with leader",
-                zorder=3,
-            )
         ax.legend(loc="upper left", bbox_to_anchor=(0, -0.22), frameon=False)
     else:
         subtitle += " · Bootstrap requires at least two models"
 
-    ax.scatter(
-        averages[~highlighted], positions[~highlighted], color="#475569", zorder=3
-    )
+    ax.scatter(averages, positions, color="#475569", zorder=3)
     ax.set_yticks(
         positions, [f"{labels[i]}  ({rank:.2f})" for i, rank in zip(order, averages)]
     )
@@ -668,7 +966,8 @@ def plot_average_rank(
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(axis="x", alpha=0.3)
     ax.set_axisbelow(True)
-    fig.tight_layout()
+    if fig.get_layout_engine() is None:
+        fig.tight_layout()
     if show:
         plt.show()
     return fig, ax
@@ -832,7 +1131,8 @@ def plot_status(results, experiment=None, *, solver_labels=None, ax=None, show=T
             validation_categories,
             "Validation — completed trials only",
         )
-    fig.tight_layout()
+    if fig.get_layout_engine() is None:
+        fig.tight_layout()
     if show:
         plt.show()
     return fig, axes
@@ -923,7 +1223,8 @@ def plot_scaling(
     ax.set_title("Solver scalability")
     ax.grid(alpha=0.3)
     ax.legend()
-    fig.tight_layout()
+    if fig.get_layout_engine() is None:
+        fig.tight_layout()
     if show:
         plt.show()
     return fig, ax

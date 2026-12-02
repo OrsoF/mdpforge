@@ -1,0 +1,3313 @@
+{
+  "schema_version": 2,
+  "experiment_id": "18a0d3b8-183a-4090-a87d-0ff32633703f",
+  "created_at_utc": "2026-11-27T09:13:40.327452+00:00",
+  "settings": {
+    "criterion": "discounted",
+    "discount": 0.999,
+    "precision": 0.001,
+    "repeats": 3,
+    "seed": 0,
+    "trial_seeds": [
+      0,
+      1,
+      2
+    ],
+    "seed_scope": "solver trials; model generation is not reseeded",
+    "timeout": 10.0,
+    "execution_mode": "spawn",
+    "validate": true
+  },
+  "models": {
+    "2187_8_academicadvising": {
+      "class": "mdpforge.models.discounted.academic_advising.Model",
+      "display_name": "2187_8_academicadvising",
+      "state_dim": 2187,
+      "requested_state_dim": 2187,
+      "action_dim": 8,
+      "nnz": 27702,
+      "config": {
+        "state_dim": 2187
+      }
+    },
+    "500_2_accesscontrol": {
+      "class": "mdpforge.models.discounted.access_control.Model",
+      "display_name": "500_2_accesscontrol",
+      "state_dim": 500,
+      "requested_state_dim": 500,
+      "action_dim": 2,
+      "nnz": 253984,
+      "config": {
+        "state_dim": 500,
+        "action_dim": 2
+      }
+    },
+    "10001_3_acrobot": {
+      "class": "mdpforge.models.discounted.acrobot.Model",
+      "display_name": "10001_3_acrobot",
+      "state_dim": 10001,
+      "requested_state_dim": 10000,
+      "action_dim": 3,
+      "nnz": 30003,
+      "config": {
+        "state_dim": 10000,
+        "action_dim": 3
+      }
+    },
+    "8802_2_admission": {
+      "class": "mdpforge.models.discounted.admission.Model",
+      "display_name": "8802_2_admission",
+      "state_dim": 8802,
+      "requested_state_dim": 8800,
+      "action_dim": 2,
+      "nnz": 151111,
+      "config": {
+        "state_dim": 8800,
+        "action_dim": 2
+      }
+    },
+    "200_10_ambulance": {
+      "class": "mdpforge.models.discounted.ambulance.Model",
+      "display_name": "200_10_ambulance",
+      "state_dim": 200,
+      "requested_state_dim": 200,
+      "action_dim": 10,
+      "nnz": 396000,
+      "config": {
+        "state_dim": 200,
+        "action_dim": 10
+      }
+    },
+    "200_10_ambulancerelocation": {
+      "class": "mdpforge.models.discounted.ambulance_relocation.Model",
+      "display_name": "200_10_ambulancerelocation",
+      "state_dim": 200,
+      "requested_state_dim": 200,
+      "action_dim": 10,
+      "nnz": 400000,
+      "config": {
+        "state_dim": 200,
+        "action_dim": 10
+      }
+    },
+    "100_3_barabasialbert_0_3_0.05_0.8": {
+      "class": "mdpforge.models.discounted.barabasi_albert.Model",
+      "display_name": "100_3_barabasialbert_0_3_0.05_0.8",
+      "state_dim": 100,
+      "requested_state_dim": 100,
+      "action_dim": 3,
+      "nnz": 1734,
+      "config": {
+        "state_dim": 100,
+        "action_dim": 3,
+        "attachment_count": 3,
+        "seed": 0,
+        "goal_fraction": 0.05
+      }
+    },
+    "8088_9_barto_3_0.1": {
+      "class": "mdpforge.models.discounted.barto.Model",
+      "display_name": "8088_9_barto_3_0.1",
+      "state_dim": 8088,
+      "requested_state_dim": 9000,
+      "action_dim": 9,
+      "nnz": 286717,
+      "config": {
+        "state_dim": 9000,
+        "action_dim": 9
+      }
+    },
+    "701_2_blackjack_41": {
+      "class": "mdpforge.models.discounted.blackjack.Model",
+      "display_name": "701_2_blackjack_41",
+      "state_dim": 701,
+      "requested_state_dim": 701,
+      "action_dim": 2,
+      "nnz": 7252,
+      "config": {
+        "state_dim": 701
+      }
+    },
+    "620_10_block_0.85_10": {
+      "class": "mdpforge.models.discounted.block.Model",
+      "display_name": "620_10_block_0.85_10",
+      "state_dim": 620,
+      "requested_state_dim": 625,
+      "action_dim": 10,
+      "nnz": 362213,
+      "config": {
+        "state_dim": 625,
+        "action_dim": 10
+      }
+    },
+    "8000_6_blocksworld": {
+      "class": "mdpforge.models.discounted.blocks_world.Model",
+      "display_name": "8000_6_blocksworld",
+      "state_dim": 8000,
+      "requested_state_dim": 8000,
+      "action_dim": 6,
+      "nnz": 48000,
+      "config": {
+        "state_dim": 8000,
+        "action_dim": 6
+      }
+    },
+    "20002_5_boxworld_1_100_0.2_0.025": {
+      "class": "mdpforge.models.discounted.boxworld.Model",
+      "display_name": "20002_5_boxworld_1_100_0.2_0.025",
+      "state_dim": 20002,
+      "requested_state_dim": 20000,
+      "action_dim": 5,
+      "nnz": 189410,
+      "config": {
+        "state_dim": 20000,
+        "traffic_delay": 0.2,
+        "cargo_damage": 0.025
+      }
+    },
+    "289_9_carrental": {
+      "class": "mdpforge.models.discounted.car_rental.Model",
+      "display_name": "289_9_carrental",
+      "state_dim": 289,
+      "requested_state_dim": 300,
+      "action_dim": 9,
+      "nnz": 751689,
+      "config": {
+        "state_dim": 300,
+        "action_dim": 9
+      }
+    },
+    "14641_2_cartpole_11_11_11_11": {
+      "class": "mdpforge.models.discounted.cartpole.Model",
+      "display_name": "14641_2_cartpole_11_11_11_11",
+      "state_dim": 14641,
+      "requested_state_dim": 16384,
+      "action_dim": 2,
+      "nnz": 29282,
+      "config": {
+        "state_dim": 16384,
+        "action_dim": 2
+      }
+    },
+    "14700_2_chainwalk": {
+      "class": "mdpforge.models.discounted.chain_walk.Model",
+      "display_name": "14700_2_chainwalk",
+      "state_dim": 14700,
+      "requested_state_dim": 14700,
+      "action_dim": 2,
+      "nnz": 58800,
+      "config": {
+        "state_dim": 14700,
+        "action_dim": 2
+      }
+    },
+    "14283_4_cliff": {
+      "class": "mdpforge.models.discounted.cliff.Model",
+      "display_name": "14283_4_cliff",
+      "state_dim": 14283,
+      "requested_state_dim": 14400,
+      "action_dim": 4,
+      "nnz": 57132,
+      "config": {
+        "state_dim": 14400,
+        "action_dim": 4
+      }
+    },
+    "1040_2_consensus_2_2_8_0": {
+      "class": "mdpforge.models.discounted.consensus.Model",
+      "display_name": "1040_2_consensus_2_2_8_0",
+      "state_dim": 1040,
+      "requested_state_dim": 1040,
+      "action_dim": 2,
+      "nnz": 2588,
+      "config": {
+        "state_dim": 1040,
+        "processes": 2,
+        "bound": 8,
+        "reward": "steps"
+      }
+    },
+    "1038_2_csma_2_2_2_0": {
+      "class": "mdpforge.models.discounted.csma.Model",
+      "display_name": "1038_2_csma_2_2_2_0",
+      "state_dim": 1038,
+      "requested_state_dim": 1038,
+      "action_dim": 2,
+      "nnz": 2512,
+      "config": {
+        "state_dim": 1038,
+        "stations": 2,
+        "backoff": 2,
+        "reward": "time"
+      }
+    },
+    "1024_32_dam_2_0": {
+      "class": "mdpforge.models.discounted.dam.Model",
+      "display_name": "1024_32_dam_2_0",
+      "state_dim": 1024,
+      "requested_state_dim": 900,
+      "action_dim": 32,
+      "nnz": 65536,
+      "config": {
+        "state_dim": 900,
+        "action_dim": 32,
+        "seed": 0
+      }
+    },
+    "5051_2_deepsea_0_0": {
+      "class": "mdpforge.models.discounted.deep_sea.Model",
+      "display_name": "5051_2_deepsea_0_0",
+      "state_dim": 5051,
+      "requested_state_dim": 5051,
+      "action_dim": 2,
+      "nnz": 10102,
+      "config": {
+        "state_dim": 5051,
+        "seed": 0,
+        "stochastic": false
+      }
+    },
+    "24194_5_treasure_1_62_0.15": {
+      "class": "mdpforge.models.discounted.deep_sea_treasure.Model",
+      "display_name": "24194_5_treasure_1_62_0.15",
+      "state_dim": 24194,
+      "requested_state_dim": 24000,
+      "action_dim": 5,
+      "nnz": 279466,
+      "config": {
+        "state_dim": 24000,
+        "current_probability": 0.15
+      }
+    },
+    "19994_4_droneenergy_1_1666_5_0.25_0.15": {
+      "class": "mdpforge.models.discounted.drone_energy.Model",
+      "display_name": "19994_4_droneenergy_1_1666_5_0.25_0.15",
+      "state_dim": 19994,
+      "requested_state_dim": 20000,
+      "action_dim": 4,
+      "nnz": 219850,
+      "config": {
+        "state_dim": 20000,
+        "battery_capacity": 5,
+        "wind_probability": 0.25,
+        "stall_probability": 0.15
+      }
+    },
+    "7000_5_elevator_5": {
+      "class": "mdpforge.models.discounted.elevator.Model",
+      "display_name": "7000_5_elevator_5",
+      "state_dim": 7000,
+      "requested_state_dim": 7000,
+      "action_dim": 5,
+      "nnz": 40100,
+      "config": {
+        "state_dim": 7000,
+        "action_dim": 5,
+        "n_floors": 5
+      }
+    },
+    "100_3_erdosrenyi_0_0.06_0.05_0.8": {
+      "class": "mdpforge.models.discounted.erdos_renyi.Model",
+      "display_name": "100_3_erdosrenyi_0_0.06_0.05_0.8",
+      "state_dim": 100,
+      "requested_state_dim": 100,
+      "action_dim": 3,
+      "nnz": 1743,
+      "config": {
+        "state_dim": 100,
+        "action_dim": 3,
+        "edge_probability": 0.06,
+        "seed": 0,
+        "goal_fraction": 0.05
+      }
+    },
+    "20_1_extremedense_1": {
+      "class": "mdpforge.models.discounted.extreme_dense.Model",
+      "display_name": "20_1_extremedense_1",
+      "state_dim": 20,
+      "requested_state_dim": 20,
+      "action_dim": 1,
+      "nnz": 362,
+      "config": {
+        "state_dim": 20,
+        "action_dim": 1,
+        "variant": 1
+      }
+    },
+    "100_1_extremelinear_2_0.55": {
+      "class": "mdpforge.models.discounted.extreme_linear.Model",
+      "display_name": "100_1_extremelinear_2_0.55",
+      "state_dim": 100,
+      "requested_state_dim": 100,
+      "action_dim": 1,
+      "nnz": 199,
+      "config": {
+        "state_dim": 100,
+        "action_dim": 1,
+        "variant": 2,
+        "forward_probability": 0.55
+      }
+    },
+    "4093_3_firewire_2_3_0": {
+      "class": "mdpforge.models.discounted.firewire.Model",
+      "display_name": "4093_3_firewire_2_3_0",
+      "state_dim": 4093,
+      "requested_state_dim": 4093,
+      "action_dim": 3,
+      "nnz": 12402,
+      "config": {
+        "state_dim": 4093,
+        "delay": 3,
+        "reward": "time"
+      }
+    },
+    "17200_2_forest": {
+      "class": "mdpforge.models.discounted.forest.Model",
+      "display_name": "17200_2_forest",
+      "state_dim": 17200,
+      "requested_state_dim": 17200,
+      "action_dim": 2,
+      "nnz": 51600,
+      "config": {
+        "state_dim": 17200,
+        "action_dim": 2
+      }
+    },
+    "13924_4_frozen": {
+      "class": "mdpforge.models.discounted.frozen.Model",
+      "display_name": "13924_4_frozen",
+      "state_dim": 13924,
+      "requested_state_dim": 14000,
+      "action_dim": 4,
+      "nnz": 157122,
+      "config": {
+        "state_dim": 14000,
+        "action_dim": 4
+      }
+    },
+    "10001_10_gambler": {
+      "class": "mdpforge.models.discounted.gambler.Model",
+      "display_name": "10001_10_gambler",
+      "state_dim": 10001,
+      "requested_state_dim": 10000,
+      "action_dim": 10,
+      "nnz": 200000,
+      "config": {
+        "state_dim": 10000,
+        "action_dim": 10
+      }
+    },
+    "64_7_gameoflife_0.1": {
+      "class": "mdpforge.models.discounted.game_of_life.Model",
+      "display_name": "64_7_gameoflife_0.1",
+      "state_dim": 64,
+      "requested_state_dim": 64,
+      "action_dim": 7,
+      "nnz": 28672,
+      "config": {
+        "state_dim": 64,
+        "noise": 0.1
+      }
+    },
+    "300_10_garnet_0.85_1.0": {
+      "class": "mdpforge.models.discounted.garnet.Model",
+      "display_name": "300_10_garnet_0.85_1.0",
+      "state_dim": 300,
+      "requested_state_dim": 300,
+      "action_dim": 10,
+      "nnz": 765442,
+      "config": {
+        "state_dim": 300,
+        "action_dim": 10
+      }
+    },
+    "6859_6_hexagonalgridsoccer": {
+      "class": "mdpforge.models.discounted.hexagonal_grid_soccer.Model",
+      "display_name": "6859_6_hexagonalgridsoccer",
+      "state_dim": 6859,
+      "requested_state_dim": 6859,
+      "action_dim": 6,
+      "nnz": 41154,
+      "config": {
+        "state_dim": 6859,
+        "action_dim": 6
+      }
+    },
+    "700_10_impatience_1e-08": {
+      "class": "mdpforge.models.discounted.impatience.Model",
+      "display_name": "700_10_impatience_1e-08",
+      "state_dim": 700,
+      "requested_state_dim": 700,
+      "action_dim": 10,
+      "nnz": 493981,
+      "config": {
+        "state_dim": 700,
+        "action_dim": 10,
+        "truncation_tol": 1e-08
+      }
+    },
+    "2599_10_inventory": {
+      "class": "mdpforge.models.discounted.inventory.Model",
+      "display_name": "2599_10_inventory",
+      "state_dim": 2599,
+      "requested_state_dim": 2600,
+      "action_dim": 10,
+      "nnz": 77966,
+      "config": {
+        "state_dim": 2600,
+        "action_dim": 10
+      }
+    },
+    "2870_10_inventoryleadtime_286_9": {
+      "class": "mdpforge.models.discounted.inventory_leadtime.Model",
+      "display_name": "2870_10_inventoryleadtime_286_9",
+      "state_dim": 2870,
+      "requested_state_dim": 81800,
+      "action_dim": 10,
+      "nnz": 86060,
+      "config": {
+        "state_dim": 81800,
+        "action_dim": 10
+      }
+    },
+    "15625_1_jani3tandemqueue_1_71725969597864404607081359120787320887404638185527803564807401635342049089473": {
+      "class": "mdpforge.models.discounted.jani_3_tandem_queue.Model",
+      "display_name": "15625_1_jani3tandemqueue_1_71725969597864404607081359120787320887404638185527803564807401635342049089473",
+      "state_dim": 15625,
+      "requested_state_dim": 15625,
+      "action_dim": 1,
+      "nnz": 75000,
+      "config": {
+        "requested_state_dim": 15625,
+        "state_dim": 15625,
+        "action_dim": 1,
+        "source_collection": "jani-models",
+        "sources": [
+          {
+            "file": "3TandemQueue/3tandem_queue-iosa.jani",
+            "sha256": "a53188dd3da8c39183514c95fb8830a3b01d8d377165108705bcce18b87e4746",
+            "revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042"
+          },
+          {
+            "file": "3TandemQueue/README.md",
+            "sha256": "d137b7ff5a0e42d18c389147ca69a1c1cec84f21b8b0e1f4f9ed1462c60c78c0",
+            "revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042"
+          }
+        ],
+        "parameters": {
+          "capacity": 12,
+          "shape": 2,
+          "threshold": 7,
+          "arrival_rate": 1.0,
+          "service_phase_rates": [
+            0.3333333333333333,
+            0.25,
+            0.16666666666666666
+          ]
+        },
+        "uniformization_rate": 1.75,
+        "adaptation": {
+          "method": "Erlang phase expansion followed by uniformization",
+          "objective": "+1 per uniformized tick with q3>=threshold; no terminal absorption",
+          "erlang_convention": "shape alpha and scale beta, following the bundled README",
+          "clock_initialization": "fresh arrival and service waits when activated",
+          "scaling": "capacity varies; default threshold=capacity-5, at least 1"
+        },
+        "adaptation_version": 1,
+        "discount_convention": "discount per discrete step; source time bounds are not retained"
+      }
+    },
+    "70087_1_janiapproxpi_2_hits_approx_pi_00100_010_quadrant": {
+      "class": "mdpforge.models.discounted.jani_approx_pi.Model",
+      "display_name": "jani_approx_pi",
+      "state_dim": 70087,
+      "requested_state_dim": 5000,
+      "action_dim": 1,
+      "nnz": 312207,
+      "config": {
+        "benchmark": "ApproxPi",
+        "source_collection": "library",
+        "requested_state_dim": 5000,
+        "state_dim": 70087,
+        "action_dim": 1,
+        "source_file": "ApproxPi/NaiveRejectionSampling/approx_pi_00100_010_quadrant.jani",
+        "source_sha256": "26bc310ccdcd92601bbe517babc1bd0510b7d5677a9c6b94837985b97dd7db7f",
+        "source_revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042",
+        "constants": {},
+        "objective": "hits",
+        "reward_spec": {
+          "mode": "native",
+          "exp": "hits",
+          "op": "Emax"
+        },
+        "reward_name": "hits",
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "4660_3_janibebmodest_2_LineSeized_beb-4-3-3": {
+      "class": "mdpforge.models.discounted.jani_beb_modest.Model",
+      "display_name": "jani_beb_modest",
+      "state_dim": 4660,
+      "requested_state_dim": 5000,
+      "action_dim": 3,
+      "nnz": 18915,
+      "config": {
+        "benchmark": "beb-modest",
+        "source_collection": "library",
+        "requested_state_dim": 5000,
+        "state_dim": 4660,
+        "action_dim": 3,
+        "source_file": "beb-modest/beb-4-3-3.jani",
+        "source_sha256": "2ca339757b685dfab1949caa10aecc440baed546e6530b64de2ecf27f279eb46",
+        "source_revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042",
+        "constants": {},
+        "objective": "LineSeized",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": "line_seized",
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "LineSeized"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "173_1_janibrp_2_2_4_Property_brp_0_brp": {
+      "class": "mdpforge.models.discounted.jani_brp.Model",
+      "display_name": "jani_brp",
+      "state_dim": 173,
+      "requested_state_dim": 5000,
+      "action_dim": 1,
+      "nnz": 219,
+      "config": {
+        "benchmark": "BRP",
+        "source_collection": "library",
+        "requested_state_dim": 5000,
+        "state_dim": 173,
+        "action_dim": 1,
+        "source_file": "BRP/brp.jani",
+        "source_sha256": "c8f489ace29a0492c074840bf6bc51f2181b470286bc602a5bb461b17b605441",
+        "source_revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042",
+        "constants": {
+          "N": 4,
+          "MAX": 2
+        },
+        "objective": "Property_brp_0",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "∧",
+            "left": {
+              "op": "∧",
+              "left": {
+                "op": "=",
+                "left": "srep",
+                "right": 1
+              },
+              "right": {
+                "op": "=",
+                "left": "rrep",
+                "right": 3
+              }
+            },
+            "right": "recv"
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "Property_brp_0"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "376_1_janicouponcollector_2_draws_coupon_m_03_02": {
+      "class": "mdpforge.models.discounted.jani_coupon_collector.Model",
+      "display_name": "jani_coupon_collector",
+      "state_dim": 376,
+      "requested_state_dim": 5000,
+      "action_dim": 1,
+      "nnz": 468,
+      "config": {
+        "benchmark": "CouponCollector",
+        "source_collection": "library",
+        "requested_state_dim": 5000,
+        "state_dim": 376,
+        "action_dim": 1,
+        "source_file": "CouponCollector/MultiAllowed/coupon_m_03_02.jani",
+        "source_sha256": "bc26816d14e8b45c7c673c69e9629a5e8280dcbb4791dd7f8723ce1131b77e30",
+        "source_revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042",
+        "constants": {},
+        "objective": "draws",
+        "reward_spec": {
+          "mode": "native",
+          "exp": "numberDraws",
+          "op": "Emin"
+        },
+        "reward_name": "numberDraws",
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "58213_1_janidatabase_1_49584366711528639699261003358659772457389614844663954511721191784976352699133": {
+      "class": "mdpforge.models.discounted.jani_database.Model",
+      "display_name": "58213_1_janidatabase_1_49584366711528639699261003358659772457389614844663954511721191784976352699133",
+      "state_dim": 58213,
+      "requested_state_dim": 58213,
+      "action_dim": 1,
+      "nnz": 807492,
+      "config": {
+        "requested_state_dim": 58213,
+        "state_dim": 58213,
+        "action_dim": 1,
+        "source_collection": "jani-models",
+        "sources": [
+          {
+            "file": "Database/database_R3.jani",
+            "sha256": "e5e1bd16f0d981066fd8e1c4c8e3c1a59ec003247911f08d49e906f105f6a457",
+            "revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042"
+          }
+        ],
+        "parameters": {
+          "redundancy": 3,
+          "failure_clock_rates": [
+            0.006666670087724924,
+            0.0022222199477255344
+          ],
+          "repair_rates": [
+            1.0,
+            0.5
+          ],
+          "objective": "first_failure"
+        },
+        "uniformization_rate": 20.13333327881992,
+        "adaptation": {
+          "method": "uniformization with component and identical-group symmetry lumping",
+          "objective": "discounted +1 on first system failure, replacing source steady-state occupancy",
+          "repairs": "independent repairs as encoded by JANI, not a shared repairman",
+          "clock_initialization": "fresh exponential failure waits; all components operational",
+          "scaling": "published redundancy R=2,3,4,5; four processor/controller groups and six disk groups"
+        },
+        "adaptation_version": 1,
+        "discount_convention": "discount per discrete step; source time bounds are not retained"
+      }
+    },
+    "380_3_janidiningcryptographers_2_1_property_0_dining_crypt3": {
+      "class": "mdpforge.models.discounted.jani_dining_cryptographers.Model",
+      "display_name": "jani_dining_cryptographers",
+      "state_dim": 380,
+      "requested_state_dim": 5000,
+      "action_dim": 3,
+      "nnz": 1448,
+      "config": {
+        "benchmark": "DiningCryptographers",
+        "source_collection": "library",
+        "requested_state_dim": 5000,
+        "state_dim": 380,
+        "action_dim": 3,
+        "source_file": "DiningCryptographers/dining_crypt3.jani",
+        "source_sha256": "d2a927bc4e752dd6332637f480487a36c5bb4d57aff8d8dd1ca2d135fdc88e03",
+        "source_revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042",
+        "constants": {
+          "k": 1
+        },
+        "objective": "property_0",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "∧",
+            "left": {
+              "op": "∧",
+              "left": {
+                "op": "∧",
+                "left": {
+                  "op": "=",
+                  "left": "s1",
+                  "right": 1
+                },
+                "right": {
+                  "op": "=",
+                  "left": "s2",
+                  "right": 1
+                }
+              },
+              "right": {
+                "op": "=",
+                "left": "s3",
+                "right": 1
+              }
+            },
+            "right": {
+              "op": "=",
+              "left": {
+                "op": "%",
+                "left": {
+                  "op": "+",
+                  "left": {
+                    "op": "+",
+                    "left": "agree1",
+                    "right": "agree2"
+                  },
+                  "right": "agree3"
+                },
+                "right": 2
+              },
+              "right": {
+                "op": "%",
+                "left": 3,
+                "right": 2
+              }
+            }
+          },
+          "continuation": true,
+          "op": "Pmin",
+          "source_property": "Property_dining_crypt3_0"
+        },
+        "reward_name": null,
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "956_6_janidiningphilosophers_2_property_0_phil3": {
+      "class": "mdpforge.models.discounted.jani_dining_philosophers.Model",
+      "display_name": "jani_dining_philosophers",
+      "state_dim": 956,
+      "requested_state_dim": 5000,
+      "action_dim": 6,
+      "nnz": 6256,
+      "config": {
+        "benchmark": "DiningPhilosophers",
+        "source_collection": "library",
+        "requested_state_dim": 5000,
+        "state_dim": 956,
+        "action_dim": 6,
+        "source_file": "DiningPhilosophers/phil3.jani",
+        "source_sha256": "a9be5c485b2496ab93c840c714df861cb244dcec3ebddd20303c6c35134ac995",
+        "source_revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042",
+        "constants": {},
+        "objective": "property_0",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "∨",
+            "left": {
+              "op": "∨",
+              "left": {
+                "op": "∧",
+                "left": {
+                  "op": "≥",
+                  "left": "p1",
+                  "right": 8
+                },
+                "right": {
+                  "op": "≤",
+                  "left": "p1",
+                  "right": 9
+                }
+              },
+              "right": {
+                "op": "∧",
+                "left": {
+                  "op": "≥",
+                  "left": "p2",
+                  "right": 8
+                },
+                "right": {
+                  "op": "≤",
+                  "left": "p2",
+                  "right": 9
+                }
+              }
+            },
+            "right": {
+              "op": "∧",
+              "left": {
+                "op": "≥",
+                "left": "p3",
+                "right": 8
+              },
+              "right": {
+                "op": "≤",
+                "left": "p3",
+                "right": 9
+              }
+            }
+          },
+          "continuation": true,
+          "op": "Pmin",
+          "source_property": "Property_phil3_0"
+        },
+        "reward_name": null,
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "2368_6_janimutualexclusion_2_property_1_mutual3": {
+      "class": "mdpforge.models.discounted.jani_mutual_exclusion.Model",
+      "display_name": "jani_mutual_exclusion",
+      "state_dim": 2368,
+      "requested_state_dim": 5000,
+      "action_dim": 6,
+      "nnz": 14556,
+      "config": {
+        "benchmark": "MutualExclusion",
+        "source_collection": "library",
+        "requested_state_dim": 5000,
+        "state_dim": 2368,
+        "action_dim": 6,
+        "source_file": "MutualExclusion/mutual3.jani",
+        "source_sha256": "4bd26ef2eaf32eafd6fb3bc843606598206c07108d145ab2c11b225fcda6fc1b",
+        "source_revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042",
+        "constants": {},
+        "objective": "property_1",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "=",
+            "left": {
+              "op": "+",
+              "left": {
+                "op": "+",
+                "left": {
+                  "op": "ite",
+                  "if": {
+                    "op": ">",
+                    "left": "p1",
+                    "right": 9
+                  },
+                  "then": 1,
+                  "else": 0
+                },
+                "right": {
+                  "op": "ite",
+                  "if": {
+                    "op": ">",
+                    "left": "p2",
+                    "right": 9
+                  },
+                  "then": 1,
+                  "else": 0
+                }
+              },
+              "right": {
+                "op": "ite",
+                "if": {
+                  "op": ">",
+                  "left": "p3",
+                  "right": 9
+                },
+                "then": 1,
+                "else": 0
+              }
+            },
+            "right": 0
+          },
+          "continuation": true,
+          "op": "Pmin",
+          "source_property": "Property_mutual3_1"
+        },
+        "reward_name": null,
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "10152_1_janiqueuewithbreakdowns_1_2009275133519264064720892693861341629646883824743767003221351339232167790925": {
+      "class": "mdpforge.models.discounted.jani_queue_with_breakdowns.Model",
+      "display_name": "10152_1_janiqueuewithbreakdowns_1_2009275133519264064720892693861341629646883824743767003221351339232167790925",
+      "state_dim": 10152,
+      "requested_state_dim": 10152,
+      "action_dim": 1,
+      "nnz": 68254,
+      "config": {
+        "requested_state_dim": 10152,
+        "state_dim": 10152,
+        "action_dim": 1,
+        "source_collection": "jani-models",
+        "sources": [
+          {
+            "file": "QueueWithBreakdowns/queue_with_breakdowns-iosa.jani",
+            "sha256": "d48aec5b75cb7342bbf14fffa4f353e3f7663ded8821ccac15efedaff3091600",
+            "revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042"
+          }
+        ],
+        "parameters": {
+          "capacity": 140,
+          "sources_per_type": [
+            5,
+            5
+          ],
+          "rates": {
+            "lambda1": 3,
+            "alpha1": 3,
+            "beta1": 2,
+            "lambda2": 6,
+            "alpha2": 1,
+            "beta2": 4,
+            "mu": 100,
+            "delta": 4,
+            "gama": 3
+          }
+        },
+        "uniformization_rate": 184.0,
+        "adaptation": {
+          "method": "exponential uniformization with source-count lumping",
+          "objective": "discounted +1 on first full buffer before reset on emptying",
+          "clock_initialization": "fresh exponential waits, retaining source on/off states",
+          "scaling": "buffer capacity varies; rates and default source populations are retained"
+        },
+        "adaptation_version": 1,
+        "discount_convention": "discount per discrete step; source time bounds are not retained"
+      }
+    },
+    "9409_2_janiqueuesandworkflows_1_38501456359177610297271612627669729781083415187987659945504202622810762049849": {
+      "class": "mdpforge.models.discounted.jani_queues_and_workflows.Model",
+      "display_name": "9409_2_janiqueuesandworkflows_1_38501456359177610297271612627669729781083415187987659945504202622810762049849",
+      "state_dim": 9409,
+      "requested_state_dim": 9409,
+      "action_dim": 2,
+      "nnz": 39614,
+      "config": {
+        "requested_state_dim": 9409,
+        "state_dim": 9409,
+        "action_dim": 2,
+        "source_collection": "jani-models",
+        "sources": [
+          {
+            "file": "QueuesAndWorkflows/SimpleWorkflow/SimpleWorkflow.jani",
+            "sha256": "3754e4c90f479885ef76eec0cdc181bc9ef3a3e035e11aa8c75f5897929e502d",
+            "revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042"
+          },
+          {
+            "file": "QueuesAndWorkflows/SimpleWorkflow/SimpleWorkflow.PNPRO",
+            "sha256": "756f7612b3f370e3bca02c817b53ec1e2725216e3651b116cca008475ac44e40",
+            "revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042"
+          }
+        ],
+        "parameters": {
+          "batches": 32,
+          "jobs_per_batch": 2,
+          "arrival_rate": 0.4,
+          "service_phase_rates": [
+            1.0,
+            1.0,
+            3.0,
+            1.0
+          ]
+        },
+        "uniformization_rate": 4.4,
+        "adaptation": {
+          "method": "Petri-net dispatch actions with maximum progress and uniformized timed races",
+          "source_correction": "PNPRO input arcs require >=1 token; exported JANI uses >1 and disables binary places",
+          "objective": "+1 per completed job, discounted per discrete action or timed tick",
+          "immediate_steps": "urgent and zero reward; each receives the same external per-step discount",
+          "scaling": "finite initial batch count varies; two jobs per batch and source phase rates are retained"
+        },
+        "adaptation_version": 1,
+        "discount_convention": "discount per discrete step; source time bounds are not retained"
+      }
+    },
+    "27766_3_janirabin_2_1_property_1_rabin3": {
+      "class": "mdpforge.models.discounted.jani_rabin.Model",
+      "display_name": "jani_rabin",
+      "state_dim": 27766,
+      "requested_state_dim": 5000,
+      "action_dim": 3,
+      "nnz": 304254,
+      "config": {
+        "benchmark": "Rabin",
+        "source_collection": "library",
+        "requested_state_dim": 5000,
+        "state_dim": 27766,
+        "action_dim": 3,
+        "source_file": "Rabin/rabin3.jani",
+        "source_sha256": "66459bccc45b318cad3ba845bdc19cfde2eb473bf97d630654b352a0eedbae4e",
+        "source_revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042",
+        "constants": {
+          "k": 1
+        },
+        "objective": "property_1",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "∨",
+            "left": {
+              "op": "∨",
+              "left": {
+                "op": "=",
+                "left": "p1",
+                "right": 2
+              },
+              "right": {
+                "op": "=",
+                "left": "p2",
+                "right": 2
+              }
+            },
+            "right": {
+              "op": "=",
+              "left": "p3",
+              "right": 2
+            }
+          },
+          "continuation": true,
+          "op": "Pmin",
+          "source_property": "Property_rabin3_1"
+        },
+        "reward_name": null,
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "11_1_janirandomwalk_2_0.5_position_randomWalk": {
+      "class": "mdpforge.models.discounted.jani_random_walk.Model",
+      "display_name": "jani_random_walk",
+      "state_dim": 11,
+      "requested_state_dim": 5000,
+      "action_dim": 1,
+      "nnz": 22,
+      "config": {
+        "benchmark": "RandomWalk",
+        "source_collection": "library",
+        "requested_state_dim": 5000,
+        "state_dim": 11,
+        "action_dim": 1,
+        "source_file": "RandomWalk/randomWalk.jani",
+        "source_sha256": "4953632740a4b22e55d88f9ef51da79047347a2d29708f7cd38bf6ab6f6456e8",
+        "source_revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042",
+        "constants": {
+          "p": 0.5
+        },
+        "objective": "position",
+        "reward_spec": {
+          "mode": "state",
+          "exp": "state",
+          "op": "Emax"
+        },
+        "reward_name": "state",
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "1024_1_janitandemqueue_1_66817687944517004577481061539593937539832590229754988728837329287049858466103": {
+      "class": "mdpforge.models.discounted.jani_tandem_queue.Model",
+      "display_name": "1024_1_janitandemqueue_1_66817687944517004577481061539593937539832590229754988728837329287049858466103",
+      "state_dim": 1024,
+      "requested_state_dim": 1024,
+      "action_dim": 1,
+      "nnz": 2944,
+      "config": {
+        "requested_state_dim": 1024,
+        "state_dim": 1024,
+        "action_dim": 1,
+        "source_collection": "jani-models",
+        "sources": [
+          {
+            "file": "TandemQueue/tandem_queue-iosa.jani",
+            "sha256": "7fcb34936b0580abcf3f8e00e284400e99f26319c258df48e56bf284bde3cc6d",
+            "revision": "5e2fd8fa31778ad7e06b298b2d3e333ba450b042"
+          }
+        ],
+        "parameters": {
+          "capacity": 31,
+          "rates": [
+            3.0,
+            2.0,
+            6.0
+          ]
+        },
+        "uniformization_rate": 11.0,
+        "adaptation": {
+          "method": "uniformization of exponential arrivals and services",
+          "objective": "discounted +1 on first reaching q2=capacity before q2=0",
+          "clock_initialization": "fresh exponential waits, including at time zero",
+          "scaling": "capacity varies; source event rates are unchanged"
+        },
+        "adaptation_version": 1,
+        "discount_convention": "discount per discrete step; source time bounds are not retained"
+      }
+    },
+    "128_3_kronecker_0_8_0.05_0.8": {
+      "class": "mdpforge.models.discounted.kronecker.Model",
+      "display_name": "128_3_kronecker_0_8_0.05_0.8",
+      "state_dim": 128,
+      "requested_state_dim": 128,
+      "action_dim": 3,
+      "nnz": 2658,
+      "config": {
+        "state_dim": 128,
+        "action_dim": 3,
+        "out_degree": 8,
+        "seed": 0,
+        "goal_fraction": 0.05
+      }
+    },
+    "120_3_layered_0_8_0.008333333333333333_0.8": {
+      "class": "mdpforge.models.discounted.layered.Model",
+      "display_name": "120_3_layered_0_8_0.008333333333333333_0.8",
+      "state_dim": 120,
+      "requested_state_dim": 120,
+      "action_dim": 3,
+      "nnz": 1068,
+      "config": {
+        "state_dim": 120,
+        "action_dim": 3,
+        "layers": 8,
+        "seed": 0
+      }
+    },
+    "11663_4_localperceptiongridworld": {
+      "class": "mdpforge.models.discounted.local_perception_grid_world.Model",
+      "display_name": "11663_4_localperceptiongridworld",
+      "state_dim": 11663,
+      "requested_state_dim": 11600,
+      "action_dim": 4,
+      "nnz": 46652,
+      "config": {
+        "state_dim": 11600,
+        "action_dim": 4
+      }
+    },
+    "5800_10_lqregulator": {
+      "class": "mdpforge.models.discounted.lqregulator.Model",
+      "display_name": "5800_10_lqregulator",
+      "state_dim": 5800,
+      "requested_state_dim": 5800,
+      "action_dim": 10,
+      "nnz": 169696,
+      "config": {
+        "state_dim": 5800,
+        "action_dim": 10
+      }
+    },
+    "8010_4_mmaze": {
+      "class": "mdpforge.models.discounted.m_maze.Model",
+      "display_name": "8010_4_mmaze",
+      "state_dim": 8010,
+      "requested_state_dim": 8000,
+      "action_dim": 4,
+      "nnz": 61518,
+      "config": {
+        "state_dim": 8000,
+        "action_dim": 4
+      }
+    },
+    "8600_4_maintenance": {
+      "class": "mdpforge.models.discounted.maintenance.Model",
+      "display_name": "8600_4_maintenance",
+      "state_dim": 8600,
+      "requested_state_dim": 8600,
+      "action_dim": 4,
+      "nnz": 77393,
+      "config": {
+        "state_dim": 8600,
+        "action_dim": 4
+      }
+    },
+    "3969_4_mazebacktrack": {
+      "class": "mdpforge.models.discounted.maze_backtrack.Model",
+      "display_name": "3969_4_mazebacktrack",
+      "state_dim": 3969,
+      "requested_state_dim": 4000,
+      "action_dim": 4,
+      "nnz": 15876,
+      "config": {
+        "state_dim": 4000,
+        "action_dim": 4
+      }
+    },
+    "11881_4_mazeprims": {
+      "class": "mdpforge.models.discounted.maze_prims.Model",
+      "display_name": "11881_4_mazeprims",
+      "state_dim": 11881,
+      "requested_state_dim": 12000,
+      "action_dim": 4,
+      "nnz": 47524,
+      "config": {
+        "state_dim": 12000,
+        "action_dim": 4
+      }
+    },
+    "11881_4_mazewilson": {
+      "class": "mdpforge.models.discounted.maze_wilson.Model",
+      "display_name": "11881_4_mazewilson",
+      "state_dim": 11881,
+      "requested_state_dim": 12000,
+      "action_dim": 4,
+      "nnz": 47524,
+      "config": {
+        "state_dim": 12000,
+        "action_dim": 4
+      }
+    },
+    "256_2_mccall_0.5": {
+      "class": "mdpforge.models.discounted.mccall.Model",
+      "display_name": "256_2_mccall_0.5",
+      "state_dim": 256,
+      "requested_state_dim": 256,
+      "action_dim": 2,
+      "nnz": 16768,
+      "config": {
+        "state_dim": 256,
+        "benefit": 0.5
+      }
+    },
+    "10609_3_mountain_103_103": {
+      "class": "mdpforge.models.discounted.mountain.Model",
+      "display_name": "10609_3_mountain_103_103",
+      "state_dim": 10609,
+      "requested_state_dim": 10800,
+      "action_dim": 3,
+      "nnz": 52221,
+      "config": {
+        "state_dim": 10800,
+        "action_dim": 3
+      }
+    },
+    "17424_4_ninerooms": {
+      "class": "mdpforge.models.discounted.ninerooms.Model",
+      "display_name": "17424_4_ninerooms",
+      "state_dim": 17424,
+      "requested_state_dim": 18000,
+      "action_dim": 4,
+      "nnz": 137829,
+      "config": {
+        "state_dim": 18000,
+        "action_dim": 4
+      }
+    },
+    "8096_4_officeworld": {
+      "class": "mdpforge.models.discounted.office_world.Model",
+      "display_name": "8096_4_officeworld",
+      "state_dim": 8096,
+      "requested_state_dim": 8000,
+      "action_dim": 4,
+      "nnz": 32384,
+      "config": {
+        "state_dim": 8000,
+        "action_dim": 4
+      }
+    },
+    "6200_10_oil": {
+      "class": "mdpforge.models.discounted.oil.Model",
+      "display_name": "6200_10_oil",
+      "state_dim": 6200,
+      "requested_state_dim": 6200,
+      "action_dim": 10,
+      "nnz": 62000,
+      "config": {
+        "state_dim": 6200,
+        "action_dim": 10
+      }
+    },
+    "700_10_oildiscovery": {
+      "class": "mdpforge.models.discounted.oil_discovery.Model",
+      "display_name": "700_10_oildiscovery",
+      "state_dim": 700,
+      "requested_state_dim": 700,
+      "action_dim": 10,
+      "nnz": 1012006,
+      "config": {
+        "state_dim": 700,
+        "action_dim": 10
+      }
+    },
+    "35722_2_optionpricing_189_189": {
+      "class": "mdpforge.models.discounted.option_pricing.Model",
+      "display_name": "35722_2_optionpricing_189_189",
+      "state_dim": 35722,
+      "requested_state_dim": 36000,
+      "action_dim": 2,
+      "nnz": 106976,
+      "config": {
+        "state_dim": 36000,
+        "action_dim": 2
+      }
+    },
+    "26246_4_pacman_1_9_9": {
+      "class": "mdpforge.models.discounted.pacman.Model",
+      "display_name": "26246_4_pacman_1_9_9",
+      "state_dim": 26246,
+      "requested_state_dim": 26400,
+      "action_dim": 4,
+      "nnz": 333428,
+      "config": {
+        "state_dim": 26400
+      }
+    },
+    "640_64_pegsolitaire": {
+      "class": "mdpforge.models.discounted.peg_solitaire.Model",
+      "display_name": "640_64_pegsolitaire",
+      "state_dim": 640,
+      "requested_state_dim": 640,
+      "action_dim": 64,
+      "nnz": 40960,
+      "config": {
+        "state_dim": 640,
+        "action_dim": 64
+      }
+    },
+    "956_6_prismdiningphilosophers_2_3_0_1": {
+      "class": "mdpforge.models.discounted.prism_dining_philosophers.Model",
+      "display_name": "956_6_prismdiningphilosophers_2_3_0_1",
+      "state_dim": 956,
+      "requested_state_dim": 956,
+      "action_dim": 6,
+      "nnz": 6378,
+      "config": {
+        "state_dim": 956,
+        "philosophers": 3,
+        "target_philosopher": 1
+      }
+    },
+    "27766_3_prismrabin_2_3_0_1": {
+      "class": "mdpforge.models.discounted.prism_rabin.Model",
+      "display_name": "27766_3_prismrabin_2_3_0_1",
+      "state_dim": 27766,
+      "requested_state_dim": 27766,
+      "action_dim": 3,
+      "nnz": 332934,
+      "config": {
+        "state_dim": 27766,
+        "processes": 3,
+        "target_process": 1
+      }
+    },
+    "8000_3_queuenetwork_19": {
+      "class": "mdpforge.models.discounted.queue_network.Model",
+      "display_name": "8000_3_queuenetwork_19",
+      "state_dim": 8000,
+      "requested_state_dim": 7000,
+      "action_dim": 3,
+      "nnz": 112559,
+      "config": {
+        "state_dim": 7000,
+        "action_dim": 3
+      }
+    },
+    "4660_3_qvbsbeb_2_3_LineSeized_beb.3-4": {
+      "class": "mdpforge.models.discounted.qvbs_beb.Model",
+      "display_name": "qvbs_beb",
+      "state_dim": 4660,
+      "requested_state_dim": 4528,
+      "action_dim": 3,
+      "nnz": 18915,
+      "config": {
+        "benchmark": "beb",
+        "source_collection": "qvbs",
+        "requested_state_dim": 4528,
+        "state_dim": 4660,
+        "action_dim": 3,
+        "source_file": "benchmarks/mdp/beb/beb.3-4.jani",
+        "source_sha256": "b9c30438383dbccd760d79f39df3520750284ecbadf8020a5ee3c67ff6d2a7cd",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {
+          "N": 3
+        },
+        "objective": "LineSeized",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": "line_seized",
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "LineSeized"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "1126_5_qvbsblocksworld_2_goal_blocksworld.5": {
+      "class": "mdpforge.models.discounted.qvbs_blocksworld.Model",
+      "display_name": "qvbs_blocksworld",
+      "state_dim": 1126,
+      "requested_state_dim": 1125,
+      "action_dim": 5,
+      "nnz": 9230,
+      "config": {
+        "benchmark": "blocksworld",
+        "source_collection": "qvbs",
+        "requested_state_dim": 1125,
+        "state_dim": 1126,
+        "action_dim": 5,
+        "source_file": "benchmarks/mdp/blocksworld/blocksworld.5.jani",
+        "source_sha256": "16309b76278122a284b43d42344b7fad37412f2f11f872216a4991a5a3cadcd6",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "goal",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "∧",
+            "left": {
+              "op": "∧",
+              "left": {
+                "op": "∧",
+                "left": {
+                  "op": "∧",
+                  "left": {
+                    "op": "∧",
+                    "left": {
+                      "op": "∧",
+                      "left": {
+                        "op": "=",
+                        "left": "var10",
+                        "right": 0
+                      },
+                      "right": {
+                        "op": "=",
+                        "left": "var9",
+                        "right": 2
+                      }
+                    },
+                    "right": {
+                      "op": "=",
+                      "left": "var8",
+                      "right": 1
+                    }
+                  },
+                  "right": {
+                    "op": "=",
+                    "left": "var7",
+                    "right": 6
+                  }
+                },
+                "right": {
+                  "op": "=",
+                  "left": "var6",
+                  "right": 4
+                }
+              },
+              "right": {
+                "op": "=",
+                "left": "var5",
+                "right": 3
+              }
+            },
+            "right": {
+              "op": "=",
+              "left": "var4",
+              "right": 0
+            }
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "goal"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "30_5_qvbsboxworld_2_goal_boxworld.10-5": {
+      "class": "mdpforge.models.discounted.qvbs_boxworld.Model",
+      "display_name": "qvbs_boxworld",
+      "state_dim": 30,
+      "requested_state_dim": 30,
+      "action_dim": 5,
+      "nnz": 389,
+      "config": {
+        "benchmark": "boxworld",
+        "source_collection": "qvbs",
+        "requested_state_dim": 30,
+        "state_dim": 30,
+        "action_dim": 5,
+        "source_file": "benchmarks/mdp/boxworld/boxworld.10-5.jani",
+        "source_sha256": "b0d091e6e731a83cbab101fb036e150a870193a7d1d8053f3bf2d07f364e82d0",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "goal",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": "box-at-city__box0__city4",
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "goal"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4,
+        "planning_instance": {
+          "parameters": {
+            "boxes": 1,
+            "trucks": 1,
+            "planes": 0
+          },
+          "objects": {
+            "box": [
+              "box0"
+            ],
+            "truck": [
+              "truck0"
+            ],
+            "plane": [],
+            "city": [
+              "city0",
+              "city1",
+              "city2",
+              "city3",
+              "city4"
+            ],
+            "object": [
+              "box0",
+              "truck0",
+              "city0",
+              "city1",
+              "city2",
+              "city3",
+              "city4"
+            ]
+          },
+          "generator_version": 1,
+          "domain_file": "p01-b10-c5-dc0-fc0-dr0-gr1-domain.pddl",
+          "problem_file": "p01-b10-c5-dc0-fc0-dr0-gr1-problem.pddl",
+          "domain_sha256": "3d2a8daa10c3e5fe95868781fde8f9aed78f2c51deeb4c783fdd14fb85c03c26",
+          "problem_sha256": "e3d2446144b706ac96e82d53a64783faa27ef7770e8e767dd3be4ec4b78131e2",
+          "generated_sha256": "68bbb2f607fabaee7accac9ceb451745a05c855b30dd7a4e7121d5df493f91dc"
+        }
+      }
+    },
+    "55_2_qvbscdrive_2_goal_cdrive.2": {
+      "class": "mdpforge.models.discounted.qvbs_cdrive.Model",
+      "display_name": "qvbs_cdrive",
+      "state_dim": 55,
+      "requested_state_dim": 38,
+      "action_dim": 2,
+      "nnz": 198,
+      "config": {
+        "benchmark": "cdrive",
+        "source_collection": "qvbs",
+        "requested_state_dim": 38,
+        "state_dim": 55,
+        "action_dim": 2,
+        "source_file": "benchmarks/mdp/cdrive/cdrive.2.jani",
+        "source_sha256": "db0d51549c8c18389f94e6da645cfb8184fb570fbac02422e665d50616b547e0",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "goal",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "∧",
+            "left": {
+              "op": "=",
+              "left": "var6",
+              "right": 0
+            },
+            "right": {
+              "op": "=",
+              "left": "var5",
+              "right": 0
+            }
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "goal"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "272_2_qvbsconsensus_2_2_steps_min_consensus.2": {
+      "class": "mdpforge.models.discounted.qvbs_consensus.Model",
+      "display_name": "qvbs_consensus",
+      "state_dim": 272,
+      "requested_state_dim": 272,
+      "action_dim": 2,
+      "nnz": 668,
+      "config": {
+        "benchmark": "consensus",
+        "source_collection": "qvbs",
+        "requested_state_dim": 272,
+        "state_dim": 272,
+        "action_dim": 2,
+        "source_file": "benchmarks/mdp/consensus/consensus.2.jani",
+        "source_sha256": "e20cc66982e58be27c5c970e213b7df98c2c272fd5116e42b20f07936b3901a1",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {
+          "K": 2
+        },
+        "objective": "steps_min",
+        "reward_spec": {
+          "accumulate": [
+            "exit"
+          ],
+          "exp": "steps",
+          "op": "Emin",
+          "reach": "finished"
+        },
+        "reward_name": "steps",
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "1038_2_qvbscsma_2_time_min_csma.2-2": {
+      "class": "mdpforge.models.discounted.qvbs_csma.Model",
+      "display_name": "qvbs_csma",
+      "state_dim": 1038,
+      "requested_state_dim": 1038,
+      "action_dim": 2,
+      "nnz": 2512,
+      "config": {
+        "benchmark": "csma",
+        "source_collection": "qvbs",
+        "requested_state_dim": 1038,
+        "state_dim": 1038,
+        "action_dim": 2,
+        "source_file": "benchmarks/mdp/csma/csma.2-2.jani",
+        "source_sha256": "d99205138c2a2f83b4dc8460b7b89a95f5a6ad0e40944384bcdd7a72443acbd3",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "time_min",
+        "reward_spec": {
+          "accumulate": [
+            "steps"
+          ],
+          "exp": "time",
+          "op": "Emin",
+          "reach": "all_delivered"
+        },
+        "reward_name": "time",
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "12828_4_qvbseajs_2_5_100_ExpUtil_eajs.2": {
+      "class": "mdpforge.models.discounted.qvbs_eajs.Model",
+      "display_name": "qvbs_eajs",
+      "state_dim": 12828,
+      "requested_state_dim": 12828,
+      "action_dim": 4,
+      "nnz": 76224,
+      "config": {
+        "benchmark": "eajs",
+        "source_collection": "qvbs",
+        "requested_state_dim": 12828,
+        "state_dim": 12828,
+        "action_dim": 4,
+        "source_file": "benchmarks/mdp/eajs/eajs.2.jani",
+        "source_sha256": "e476e0aff9f1dd665c59239287db8928855d6bab3dce9d7451ac5902e56f82c0",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {
+          "energy_capacity": 100,
+          "B": 5
+        },
+        "objective": "ExpUtil",
+        "reward_spec": {
+          "accumulate": [
+            "steps"
+          ],
+          "exp": "utilityLocal",
+          "op": "Emax",
+          "reach": {
+            "left": "battery_load",
+            "op": "=",
+            "right": 0
+          }
+        },
+        "reward_name": "utilityLocal",
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "109515_5_qvbsechoring_2_2_MinFailed": {
+      "class": "mdpforge.models.discounted.qvbs_echoring.Model",
+      "display_name": "qvbs_echoring",
+      "state_dim": 109515,
+      "requested_state_dim": 109515,
+      "action_dim": 5,
+      "nnz": 596090,
+      "config": {
+        "benchmark": "echoring",
+        "source_collection": "qvbs",
+        "requested_state_dim": 109515,
+        "state_dim": 109515,
+        "action_dim": 5,
+        "source_file": "benchmarks/mdp/echoring/echoring.jani",
+        "source_sha256": "9574f6314f5afb4bb48d663f54df9244b693cd156621643f00bb5ce645906a8d",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {
+          "ITERATIONS": 2
+        },
+        "objective": "MinFailed",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "∧",
+            "left": "failed",
+            "right": {
+              "op": "≤",
+              "left": "iter",
+              "right": "ITERATIONS"
+            }
+          },
+          "continuation": true,
+          "op": "Pmin",
+          "source_property": "MinFailed"
+        },
+        "reward_name": null,
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "1008_8_qvbselevators_2_goal_elevators.a-3-3": {
+      "class": "mdpforge.models.discounted.qvbs_elevators.Model",
+      "display_name": "qvbs_elevators",
+      "state_dim": 1008,
+      "requested_state_dim": 909,
+      "action_dim": 8,
+      "nnz": 8253,
+      "config": {
+        "benchmark": "elevators",
+        "source_collection": "qvbs",
+        "requested_state_dim": 909,
+        "state_dim": 1008,
+        "action_dim": 8,
+        "source_file": "benchmarks/mdp/elevators/elevators.a-3-3.jani",
+        "source_sha256": "718747b7e69cc168ed5f4e4daf6d6e5080258591399698e555f24e86f2544374",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "goal",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "∧",
+            "left": {
+              "op": "∧",
+              "left": {
+                "op": "=",
+                "left": "var21",
+                "right": 0
+              },
+              "right": {
+                "op": "=",
+                "left": "var19",
+                "right": 0
+              }
+            },
+            "right": {
+              "op": "=",
+              "left": "var17",
+              "right": 0
+            }
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "goal"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "87426_5_qvbsexplodingblocksworld_2_goal_exploding-blocksworld.5": {
+      "class": "mdpforge.models.discounted.qvbs_exploding_blocksworld.Model",
+      "display_name": "qvbs_exploding_blocksworld",
+      "state_dim": 87426,
+      "requested_state_dim": 81693,
+      "action_dim": 5,
+      "nnz": 501905,
+      "config": {
+        "benchmark": "exploding-blocksworld",
+        "source_collection": "qvbs",
+        "requested_state_dim": 81693,
+        "state_dim": 87426,
+        "action_dim": 5,
+        "source_file": "benchmarks/mdp/exploding-blocksworld/exploding-blocksworld.5.jani",
+        "source_sha256": "81299dd3cac1193cc2cef312117c9cffa379524001d6304b792b6d0aeedb299d",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "goal",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "∧",
+            "left": {
+              "op": "=",
+              "left": "var21",
+              "right": 5
+            },
+            "right": {
+              "op": "=",
+              "left": "var20",
+              "right": 3
+            }
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "goal"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "4093_3_qvbsfirewire_2_200_3_time_min_firewire.false": {
+      "class": "mdpforge.models.discounted.qvbs_firewire.Model",
+      "display_name": "qvbs_firewire",
+      "state_dim": 4093,
+      "requested_state_dim": 4093,
+      "action_dim": 3,
+      "nnz": 12378,
+      "config": {
+        "benchmark": "firewire",
+        "source_collection": "qvbs",
+        "requested_state_dim": 4093,
+        "state_dim": 4093,
+        "action_dim": 3,
+        "source_file": "benchmarks/mdp/firewire/firewire.false.jani",
+        "source_sha256": "b2b0aeb103faded08fb724a32e41d06659b9ed0e4a9ba53f4c903b9ba0b043f1",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {
+          "delay": 3,
+          "deadline": 200
+        },
+        "objective": "time_min",
+        "reward_spec": {
+          "accumulate": [
+            "steps"
+          ],
+          "exp": "time",
+          "op": "Emin",
+          "reach": "done"
+        },
+        "reward_name": "time",
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "611_3_qvbsfirewireabst_2_3_rounds": {
+      "class": "mdpforge.models.discounted.qvbs_firewire_abst.Model",
+      "display_name": "qvbs_firewire_abst",
+      "state_dim": 611,
+      "requested_state_dim": 611,
+      "action_dim": 3,
+      "nnz": 1878,
+      "config": {
+        "benchmark": "firewire_abst",
+        "source_collection": "qvbs",
+        "requested_state_dim": 611,
+        "state_dim": 611,
+        "action_dim": 3,
+        "source_file": "benchmarks/mdp/firewire_abst/firewire_abst.jani",
+        "source_sha256": "83587a179ae3e89ad03eadf72cd3ab590ed6523e226e3b104bc7149c284fad9e",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {
+          "delay": 3
+        },
+        "objective": "rounds",
+        "reward_spec": {
+          "accumulate": [
+            "steps"
+          ],
+          "exp": "rounds",
+          "op": "Emin",
+          "reach": "done"
+        },
+        "reward_name": "rounds",
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "14824_3_qvbsfirewiredl_2_200_3_deadline": {
+      "class": "mdpforge.models.discounted.qvbs_firewire_dl.Model",
+      "display_name": "qvbs_firewire_dl",
+      "state_dim": 14824,
+      "requested_state_dim": 14824,
+      "action_dim": 3,
+      "nnz": 45759,
+      "config": {
+        "benchmark": "firewire_dl",
+        "source_collection": "qvbs",
+        "requested_state_dim": 14824,
+        "state_dim": 14824,
+        "action_dim": 3,
+        "source_file": "benchmarks/mdp/firewire_dl/firewire_dl.jani",
+        "source_sha256": "c54030573fd5b817764fd31537847560ccf085c95fbba994234c2b0b9fce745e",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {
+          "delay": 3,
+          "deadline": 200
+        },
+        "objective": "deadline",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "left": "s",
+            "op": "=",
+            "right": 9
+          },
+          "continuation": true,
+          "op": "Pmin",
+          "source_property": "deadline"
+        },
+        "reward_name": null,
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "7_3_qvbsij_2_stable_ij.3": {
+      "class": "mdpforge.models.discounted.qvbs_ij.Model",
+      "display_name": "qvbs_ij",
+      "state_dim": 7,
+      "requested_state_dim": 7,
+      "action_dim": 3,
+      "nnz": 30,
+      "config": {
+        "benchmark": "ij",
+        "source_collection": "qvbs",
+        "requested_state_dim": 7,
+        "state_dim": 7,
+        "action_dim": 3,
+        "source_file": "benchmarks/mdp/ij/ij.3.jani",
+        "source_sha256": "dd7bbf9a0cba4153361a143f1f3f02a057ebe1691613e86fe78088a242b88001",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "stable",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "left": {
+              "left": {
+                "left": "q1",
+                "op": "+",
+                "right": "q2"
+              },
+              "op": "+",
+              "right": "q3"
+            },
+            "op": "=",
+            "right": 1
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "stable"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "498_5_qvbspacman_2_5_crash": {
+      "class": "mdpforge.models.discounted.qvbs_pacman.Model",
+      "display_name": "qvbs_pacman",
+      "state_dim": 498,
+      "requested_state_dim": 498,
+      "action_dim": 5,
+      "nnz": 2610,
+      "config": {
+        "benchmark": "pacman",
+        "source_collection": "qvbs",
+        "requested_state_dim": 498,
+        "state_dim": 498,
+        "action_dim": 5,
+        "source_file": "benchmarks/mdp/pacman/pacman.jani",
+        "source_sha256": "f7a72312c568373add11fbe24274470f4b1c946fec04d5efc9135ce715e61b81",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {
+          "MAXSTEPS": 5
+        },
+        "objective": "crash",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": "Crash",
+          "continuation": true,
+          "op": "Pmin",
+          "source_property": "crash"
+        },
+        "reward_name": null,
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "956_6_qvbsphilosophersmdp_2_eat_philosophers-mdp.3": {
+      "class": "mdpforge.models.discounted.qvbs_philosophers_mdp.Model",
+      "display_name": "qvbs_philosophers_mdp",
+      "state_dim": 956,
+      "requested_state_dim": 440,
+      "action_dim": 6,
+      "nnz": 6256,
+      "config": {
+        "benchmark": "philosophers-mdp",
+        "source_collection": "qvbs",
+        "requested_state_dim": 440,
+        "state_dim": 956,
+        "action_dim": 6,
+        "source_file": "benchmarks/mdp/philosophers-mdp/philosophers-mdp.3.jani",
+        "source_sha256": "1c1da1fb6d7fb3da2ffe95cc1a9737ede5c5a9530b30c993b5a416e0efb7e57e",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "eat",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "left": {
+              "left": {
+                "left": {
+                  "left": "p1",
+                  "op": "≥",
+                  "right": 8
+                },
+                "op": "∧",
+                "right": {
+                  "left": "p1",
+                  "op": "≤",
+                  "right": 9
+                }
+              },
+              "op": "∨",
+              "right": {
+                "left": {
+                  "left": "p2",
+                  "op": "≥",
+                  "right": 8
+                },
+                "op": "∧",
+                "right": {
+                  "left": "p2",
+                  "op": "≤",
+                  "right": 9
+                }
+              }
+            },
+            "op": "∨",
+            "right": {
+              "left": {
+                "left": "p3",
+                "op": "≥",
+                "right": 8
+              },
+              "op": "∧",
+              "right": {
+                "left": "p3",
+                "op": "≤",
+                "right": 9
+              }
+            }
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "eat"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "2701_6_qvbspnuelizuck_2_live_pnueli-zuck.3": {
+      "class": "mdpforge.models.discounted.qvbs_pnueli_zuck.Model",
+      "display_name": "qvbs_pnueli_zuck",
+      "state_dim": 2701,
+      "requested_state_dim": 1949,
+      "action_dim": 6,
+      "nnz": 17368,
+      "config": {
+        "benchmark": "pnueli-zuck",
+        "source_collection": "qvbs",
+        "requested_state_dim": 1949,
+        "state_dim": 2701,
+        "action_dim": 6,
+        "source_file": "benchmarks/mdp/pnueli-zuck/pnueli-zuck.3.jani",
+        "source_sha256": "e2f4f0b4a0980d471b23846fb9a3c5dea0afb101b44c3363a769c2c82b44c20a",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "live",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "left": "p1",
+            "op": "=",
+            "right": 10
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "live"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "27766_3_qvbsrabin_2_live_rabin.3": {
+      "class": "mdpforge.models.discounted.qvbs_rabin.Model",
+      "display_name": "qvbs_rabin",
+      "state_dim": 27766,
+      "requested_state_dim": 1088,
+      "action_dim": 3,
+      "nnz": 304254,
+      "config": {
+        "benchmark": "rabin",
+        "source_collection": "qvbs",
+        "requested_state_dim": 1088,
+        "state_dim": 27766,
+        "action_dim": 3,
+        "source_file": "benchmarks/mdp/rabin/rabin.3.jani",
+        "source_sha256": "8a3496cde4f3b276a1578deb11aa43d89d3bd1e50a71088f2e891061e42fdd96",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "live",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "left": {
+              "left": {
+                "left": "p1",
+                "op": "=",
+                "right": 2
+              },
+              "op": "∨",
+              "right": {
+                "left": "p2",
+                "op": "=",
+                "right": 2
+              }
+            },
+            "op": "∨",
+            "right": {
+              "left": "p3",
+              "op": "=",
+              "right": 2
+            }
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "live"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "23_6_qvbsrandompredicates_2_goal_random-predicates.a": {
+      "class": "mdpforge.models.discounted.qvbs_random_predicates.Model",
+      "display_name": "qvbs_random_predicates",
+      "state_dim": 23,
+      "requested_state_dim": 64,
+      "action_dim": 6,
+      "nnz": 177,
+      "config": {
+        "benchmark": "random-predicates",
+        "source_collection": "qvbs",
+        "requested_state_dim": 64,
+        "state_dim": 23,
+        "action_dim": 6,
+        "source_file": "benchmarks/mdp/random-predicates/random-predicates.a.jani",
+        "source_sha256": "551cd846fa13ff9eae733e301915d36c2833c785f91d03328e6c2b760f37c463",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "goal",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": "uv__oz",
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "goal"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4,
+        "planning_instance": {
+          "parameters": {
+            "objects": 1
+          },
+          "objects": {
+            "object": [
+              "oz"
+            ]
+          },
+          "generator_version": 1,
+          "domain_file": "p01-domain.pddl",
+          "problem_file": "p01-problem.pddl",
+          "domain_sha256": "8ed49065c228208f2e7d2235b91cddb2aa040d983f56f9eadfca5e844e8ca836",
+          "problem_sha256": "ec18b82d925e7fc765b666271a4ab65fb9348e727767b2073f1e62ac28ea02c3",
+          "generated_sha256": "a3b5ecfd6c5870a612d5f919a9c927b32e5b484d552bb1b0780a3b76658f4c7c"
+        }
+      }
+    },
+    "50_24_qvbsrectangletireworld_2_goal_rectangle-tireworld.5": {
+      "class": "mdpforge.models.discounted.qvbs_rectangle_tireworld.Model",
+      "display_name": "qvbs_rectangle_tireworld",
+      "state_dim": 50,
+      "requested_state_dim": 50,
+      "action_dim": 24,
+      "nnz": 1560,
+      "config": {
+        "benchmark": "rectangle-tireworld",
+        "source_collection": "qvbs",
+        "requested_state_dim": 50,
+        "state_dim": 50,
+        "action_dim": 24,
+        "source_file": "benchmarks/mdp/rectangle-tireworld/rectangle-tireworld.5.jani",
+        "source_sha256": "09a3e9d50cce182522806ece72d1ba2f581ed14b5369e4420299e18a368707d1",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "goal",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "∧",
+            "left": {
+              "op": "∧",
+              "left": {
+                "op": "=",
+                "left": "var2",
+                "right": 4
+              },
+              "right": {
+                "op": "=",
+                "left": "var1",
+                "right": 4
+              }
+            },
+            "right": {
+              "op": "=",
+              "left": "var0",
+              "right": 1
+            }
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "goal"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "24064_4_qvbsresourcegathering_2_200_15_15_expgold": {
+      "class": "mdpforge.models.discounted.qvbs_resource_gathering.Model",
+      "display_name": "qvbs_resource_gathering",
+      "state_dim": 24064,
+      "requested_state_dim": 24064,
+      "action_dim": 4,
+      "nnz": 102912,
+      "config": {
+        "benchmark": "resource-gathering",
+        "source_collection": "qvbs",
+        "requested_state_dim": 24064,
+        "state_dim": 24064,
+        "action_dim": 4,
+        "source_file": "benchmarks/mdp/resource-gathering/resource-gathering.jani",
+        "source_sha256": "4f40e3a197cf08ce28664d3d1a19894d4c0fac9160c06fa913d8c3141f2e782a",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {
+          "B": 200,
+          "GOLD_TO_COLLECT": 15,
+          "GEM_TO_COLLECT": 15
+        },
+        "objective": "expgold",
+        "reward_spec": {
+          "accumulate": [
+            "steps"
+          ],
+          "exp": "rew_gold",
+          "op": "Emax",
+          "step-instant": "B"
+        },
+        "reward_name": "rew_gold",
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "8670_8_qvbstireworld_2_goal_tireworld.17": {
+      "class": "mdpforge.models.discounted.qvbs_tireworld.Model",
+      "display_name": "qvbs_tireworld",
+      "state_dim": 8670,
+      "requested_state_dim": 8670,
+      "action_dim": 8,
+      "nnz": 115134,
+      "config": {
+        "benchmark": "tireworld",
+        "source_collection": "qvbs",
+        "requested_state_dim": 8670,
+        "state_dim": 8670,
+        "action_dim": 8,
+        "source_file": "benchmarks/mdp/tireworld/tireworld.17.jani",
+        "source_sha256": "2a1c35423599ec4065cb078f7a47d21f8f0da1b1b5c8cf6ecd8e1cc5a0c98952",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "goal",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "=",
+            "left": "var9",
+            "right": 0
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "goal"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "80_3_qvbstriangletireworld_2_goal_triangle-tireworld.9": {
+      "class": "mdpforge.models.discounted.qvbs_triangle_tireworld.Model",
+      "display_name": "qvbs_triangle_tireworld",
+      "state_dim": 80,
+      "requested_state_dim": 80,
+      "action_dim": 3,
+      "nnz": 292,
+      "config": {
+        "benchmark": "triangle-tireworld",
+        "source_collection": "qvbs",
+        "requested_state_dim": 80,
+        "state_dim": 80,
+        "action_dim": 3,
+        "source_file": "benchmarks/mdp/triangle-tireworld/triangle-tireworld.9.jani",
+        "source_sha256": "060e3b5cef7de4980ba05281240570895773910b9cb9242e21d195f268b50738",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "goal",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "=",
+            "left": "var5",
+            "right": 2
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "goal"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "2954_3_qvbswlan_2_0_cost_min_wlan.0": {
+      "class": "mdpforge.models.discounted.qvbs_wlan.Model",
+      "display_name": "qvbs_wlan",
+      "state_dim": 2954,
+      "requested_state_dim": 2954,
+      "action_dim": 3,
+      "nnz": 11637,
+      "config": {
+        "benchmark": "wlan",
+        "source_collection": "qvbs",
+        "requested_state_dim": 2954,
+        "state_dim": 2954,
+        "action_dim": 3,
+        "source_file": "benchmarks/mdp/wlan/wlan.0.jani",
+        "source_sha256": "0e3d388e1332960824be9017712a47643cd0601594ced251e51d218a49875a5c",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {
+          "COL": 0
+        },
+        "objective": "cost_min",
+        "reward_spec": {
+          "accumulate": [
+            "steps"
+          ],
+          "exp": "cost",
+          "op": "Emin",
+          "reach": {
+            "left": {
+              "left": "s1",
+              "op": "=",
+              "right": 12
+            },
+            "op": "∧",
+            "right": {
+              "left": "s2",
+              "op": "=",
+              "right": 12
+            }
+          }
+        },
+        "reward_name": "cost",
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "189703_3_qvbswlandl_2_80_deadline_wlan_dl.0": {
+      "class": "mdpforge.models.discounted.qvbs_wlan_dl.Model",
+      "display_name": "qvbs_wlan_dl",
+      "state_dim": 189703,
+      "requested_state_dim": 189703,
+      "action_dim": 3,
+      "nnz": 746619,
+      "config": {
+        "benchmark": "wlan_dl",
+        "source_collection": "qvbs",
+        "requested_state_dim": 189703,
+        "state_dim": 189703,
+        "action_dim": 3,
+        "source_file": "benchmarks/mdp/wlan_dl/wlan_dl.0.jani",
+        "source_sha256": "d311715a33cf29e62cc2693ed2ab183a96df425d39daf80427f756cda4e36acd",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {
+          "deadline": 80
+        },
+        "objective": "deadline",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "left": {
+              "left": "s1",
+              "op": "=",
+              "right": 12
+            },
+            "op": "∧",
+            "right": {
+              "left": "s2",
+              "op": "=",
+              "right": 12
+            }
+          },
+          "continuation": true,
+          "op": "Pmin",
+          "source_property": "deadline"
+        },
+        "reward_name": null,
+        "reward_sign": -1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "462400_22_qvbszenotravel_2_goal_zenotravel.4-2-2": {
+      "class": "mdpforge.models.discounted.qvbs_zenotravel.Model",
+      "display_name": "qvbs_zenotravel",
+      "state_dim": 462400,
+      "requested_state_dim": 462400,
+      "action_dim": 22,
+      "nnz": 18024064,
+      "config": {
+        "benchmark": "zenotravel",
+        "source_collection": "qvbs",
+        "requested_state_dim": 462400,
+        "state_dim": 462400,
+        "action_dim": 22,
+        "source_file": "benchmarks/mdp/zenotravel/zenotravel.4-2-2.jani",
+        "source_sha256": "c5b3e0a6b7d805cfc60db7bc7fe8a1bcdc506bd5a92e754931e6d70decfc05f5",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {},
+        "objective": "goal",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "op": "∧",
+            "left": {
+              "op": "=",
+              "left": "var7",
+              "right": 1
+            },
+            "right": {
+              "op": "=",
+              "left": "var6",
+              "right": 2
+            }
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "goal"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "670_3_qvbszeroconf_2_2_1000_1_correct_max": {
+      "class": "mdpforge.models.discounted.qvbs_zeroconf.Model",
+      "display_name": "qvbs_zeroconf",
+      "state_dim": 670,
+      "requested_state_dim": 670,
+      "action_dim": 3,
+      "nnz": 2492,
+      "config": {
+        "benchmark": "zeroconf",
+        "source_collection": "qvbs",
+        "requested_state_dim": 670,
+        "state_dim": 670,
+        "action_dim": 3,
+        "source_file": "benchmarks/mdp/zeroconf/zeroconf.jani",
+        "source_sha256": "b2dc904a83780348a15b9439223d0ea483d85b4fe71c0a0cd726314ad91729b5",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {
+          "N": 1000,
+          "K": 2,
+          "reset": true
+        },
+        "objective": "correct_max",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "left": {
+              "left": "l",
+              "op": "=",
+              "right": 4
+            },
+            "op": "∧",
+            "right": {
+              "left": "ip",
+              "op": "=",
+              "right": 1
+            }
+          },
+          "continuation": true,
+          "op": "Pmax",
+          "source_property": "correct_max"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "3835_4_qvbszeroconfdl_2_1_1000_10_1_deadline_max": {
+      "class": "mdpforge.models.discounted.qvbs_zeroconf_dl.Model",
+      "display_name": "qvbs_zeroconf_dl",
+      "state_dim": 3835,
+      "requested_state_dim": 3835,
+      "action_dim": 4,
+      "nnz": 19332,
+      "config": {
+        "benchmark": "zeroconf_dl",
+        "source_collection": "qvbs",
+        "requested_state_dim": 3835,
+        "state_dim": 3835,
+        "action_dim": 4,
+        "source_file": "benchmarks/mdp/zeroconf_dl/zeroconf_dl.jani",
+        "source_sha256": "dcc65e6d67c8779b81a2e38bf7d5c092cc712b9d5293775ed99657008b80da87",
+        "source_revision": "a96cf379885c0a160a552a8fe0de417e2b55b161",
+        "constants": {
+          "N": 1000,
+          "K": 1,
+          "reset": true,
+          "deadline": 10
+        },
+        "objective": "deadline_max",
+        "reward_spec": {
+          "mode": "reachability",
+          "reach": {
+            "left": "t",
+            "op": "≥",
+            "right": "deadline"
+          },
+          "continuation": {
+            "exp": {
+              "left": {
+                "left": "l",
+                "op": "=",
+                "right": 4
+              },
+              "op": "∧",
+              "right": {
+                "left": "ip",
+                "op": "=",
+                "right": 2
+              }
+            },
+            "op": "¬"
+          },
+          "op": "Pmax",
+          "source_property": "deadline_max"
+        },
+        "reward_name": null,
+        "reward_sign": 1,
+        "adaptation_version": 2,
+        "construction_backend": "python-jani",
+        "construction_version": 4
+      }
+    },
+    "15600_2_randomwalk": {
+      "class": "mdpforge.models.discounted.random_walk.Model",
+      "display_name": "15600_2_randomwalk",
+      "state_dim": 15600,
+      "requested_state_dim": 15600,
+      "action_dim": 2,
+      "nnz": 62396,
+      "config": {
+        "state_dim": 15600,
+        "action_dim": 2
+      }
+    },
+    "2700_10_replacement": {
+      "class": "mdpforge.models.discounted.replacement.Model",
+      "display_name": "2700_10_replacement",
+      "state_dim": 2700,
+      "requested_state_dim": 2700,
+      "action_dim": 10,
+      "nnz": 48591,
+      "config": {
+        "state_dim": 2700,
+        "action_dim": 10
+      }
+    },
+    "10000_4_rooms": {
+      "class": "mdpforge.models.discounted.rooms.Model",
+      "display_name": "10000_4_rooms",
+      "state_dim": 10000,
+      "requested_state_dim": 10000,
+      "action_dim": 4,
+      "nnz": 79205,
+      "config": {
+        "state_dim": 10000,
+        "action_dim": 4
+      }
+    },
+    "3601_8_sailing": {
+      "class": "mdpforge.models.discounted.sailing.Model",
+      "display_name": "3601_8_sailing",
+      "state_dim": 3601,
+      "requested_state_dim": 3601,
+      "action_dim": 8,
+      "nnz": 86068,
+      "config": {
+        "state_dim": 3601
+      }
+    },
+    "86400_3_schoolboy": {
+      "class": "mdpforge.models.discounted.schoolboy.Model",
+      "display_name": "86400_3_schoolboy",
+      "state_dim": 86400,
+      "requested_state_dim": 86400,
+      "action_dim": 3,
+      "nnz": 423769,
+      "config": {
+        "state_dim": 86400,
+        "action_dim": 3
+      }
+    },
+    "91202_5_searchandrescue_1_3799_3_0.65_0.85_0.05": {
+      "class": "mdpforge.models.discounted.search_and_rescue.Model",
+      "display_name": "91202_5_searchandrescue_1_3799_3_0.65_0.85_0.05",
+      "state_dim": 91202,
+      "requested_state_dim": 91200,
+      "action_dim": 5,
+      "nnz": 843601,
+      "config": {
+        "state_dim": 91200,
+        "max_urgency": 3,
+        "survey_success": 0.65,
+        "pickup_success": 0.85,
+        "per_step_loss": 0.05
+      }
+    },
+    "10001_2_secretary": {
+      "class": "mdpforge.models.discounted.secretary.Model",
+      "display_name": "10001_2_secretary",
+      "state_dim": 10001,
+      "requested_state_dim": 10001,
+      "action_dim": 2,
+      "nnz": 30000,
+      "config": {
+        "state_dim": 10001
+      }
+    },
+    "144_3_singlependulum_0.12_2.0_0.15_0.15": {
+      "class": "mdpforge.models.discounted.single_armed_pendulum.Model",
+      "display_name": "144_3_singlependulum_0.12_2.0_0.15_0.15",
+      "state_dim": 144,
+      "requested_state_dim": 144,
+      "action_dim": 3,
+      "nnz": 680,
+      "config": {
+        "state_dim": 144,
+        "action_dim": 3,
+        "time_step": 0.12,
+        "torque": 2.0,
+        "damping": 0.15,
+        "actuation_noise": 0.15
+      }
+    },
+    "5893_9_sutton": {
+      "class": "mdpforge.models.discounted.sutton.Model",
+      "display_name": "5893_9_sutton",
+      "state_dim": 5893,
+      "requested_state_dim": 6800,
+      "action_dim": 9,
+      "nnz": 199099,
+      "config": {
+        "state_dim": 6800,
+        "action_dim": 9
+      }
+    },
+    "15300_2_swim": {
+      "class": "mdpforge.models.discounted.swim.Model",
+      "display_name": "15300_2_swim",
+      "state_dim": 15300,
+      "requested_state_dim": 15300,
+      "action_dim": 2,
+      "nnz": 61198,
+      "config": {
+        "state_dim": 15300,
+        "action_dim": 2
+      }
+    },
+    "2048_11_sysadmin_11": {
+      "class": "mdpforge.models.discounted.sysadmin.Model",
+      "display_name": "2048_11_sysadmin_11",
+      "state_dim": 2048,
+      "requested_state_dim": 2050,
+      "action_dim": 11,
+      "nnz": 242176,
+      "config": {
+        "state_dim": 2050,
+        "action_dim": 11
+      }
+    },
+    "81_9_tamarisk": {
+      "class": "mdpforge.models.discounted.tamarisk.Model",
+      "display_name": "81_9_tamarisk",
+      "state_dim": 81,
+      "requested_state_dim": 81,
+      "action_dim": 9,
+      "nnz": 22981,
+      "config": {
+        "state_dim": 81
+      }
+    },
+    "3025_9_tandem": {
+      "class": "mdpforge.models.discounted.tandem.Model",
+      "display_name": "3025_9_tandem",
+      "state_dim": 3025,
+      "requested_state_dim": 3000,
+      "action_dim": 9,
+      "nnz": 97165,
+      "config": {
+        "state_dim": 3000,
+        "action_dim": 9
+      }
+    },
+    "400_100_tandemchoice": {
+      "class": "mdpforge.models.discounted.tandem_choice.Model",
+      "display_name": "400_100_tandemchoice",
+      "state_dim": 400,
+      "requested_state_dim": 400,
+      "action_dim": 100,
+      "nnz": 119800,
+      "config": {
+        "state_dim": 400,
+        "action_dim": 100
+      }
+    },
+    "5781_6_taxi": {
+      "class": "mdpforge.models.discounted.taxi.Model",
+      "display_name": "5781_6_taxi",
+      "state_dim": 5781,
+      "requested_state_dim": 6000,
+      "action_dim": 6,
+      "nnz": 34686,
+      "config": {
+        "state_dim": 6000,
+        "action_dim": 6
+      }
+    },
+    "15602_5_tireworld_1_1950_0.15": {
+      "class": "mdpforge.models.discounted.tireworld.Model",
+      "display_name": "15602_5_tireworld_1_1950_0.15",
+      "state_dim": 15602,
+      "requested_state_dim": 15600,
+      "action_dim": 5,
+      "nnz": 101390,
+      "config": {
+        "state_dim": 15600,
+        "puncture_probability": 0.15
+      }
+    },
+    "15488_2_trafficcontrol_1_87_0.45_0.35": {
+      "class": "mdpforge.models.discounted.traffic_control.Model",
+      "display_name": "15488_2_trafficcontrol_1_87_0.45_0.35",
+      "state_dim": 15488,
+      "requested_state_dim": 15600,
+      "action_dim": 2,
+      "nnz": 122850,
+      "config": {
+        "state_dim": 15600,
+        "arrival_north": 0.45,
+        "arrival_east": 0.35
+      }
+    },
+    "20400_2_unichain": {
+      "class": "mdpforge.models.discounted.unichain.Model",
+      "display_name": "20400_2_unichain",
+      "state_dim": 20400,
+      "requested_state_dim": 20400,
+      "action_dim": 2,
+      "nnz": 40800,
+      "config": {
+        "state_dim": 20400,
+        "action_dim": 2
+      }
+    },
+    "100_3_wattsstrogatz_0_6_0.15_0.05_0.8": {
+      "class": "mdpforge.models.discounted.watts_strogatz.Model",
+      "display_name": "100_3_wattsstrogatz_0_6_0.15_0.05_0.8",
+      "state_dim": 100,
+      "requested_state_dim": 100,
+      "action_dim": 3,
+      "nnz": 1731,
+      "config": {
+        "state_dim": 100,
+        "action_dim": 3,
+        "degree": 6,
+        "rewiring_probability": 0.15,
+        "seed": 0,
+        "goal_fraction": 0.05
+      }
+    },
+    "100_4_wetfloor_10_0.2_0.35_0": {
+      "class": "mdpforge.models.discounted.wetfloor.Model",
+      "display_name": "100_4_wetfloor_10_0.2_0.35_0",
+      "state_dim": 100,
+      "requested_state_dim": 100,
+      "action_dim": 4,
+      "nnz": 552,
+      "config": {
+        "state_dim": 100,
+        "action_dim": 4,
+        "slippery_fraction": 0.2,
+        "slip_probability": 0.35,
+        "seed": 0
+      }
+    },
+    "64_7_wildfire": {
+      "class": "mdpforge.models.discounted.wildfire.Model",
+      "display_name": "64_7_wildfire",
+      "state_dim": 64,
+      "requested_state_dim": 64,
+      "action_dim": 7,
+      "nnz": 752,
+      "config": {
+        "state_dim": 64
+      }
+    },
+    "12099_4_windgrid": {
+      "class": "mdpforge.models.discounted.windgrid.Model",
+      "display_name": "12099_4_windgrid",
+      "state_dim": 12099,
+      "requested_state_dim": 12000,
+      "action_dim": 4,
+      "nnz": 48396,
+      "config": {
+        "state_dim": 12000,
+        "action_dim": 4
+      }
+    },
+    "8625_3_wlan_2_1_0": {
+      "class": "mdpforge.models.discounted.wlan.Model",
+      "display_name": "8625_3_wlan_2_1_0",
+      "state_dim": 8625,
+      "requested_state_dim": 8625,
+      "action_dim": 3,
+      "nnz": 36660,
+      "config": {
+        "state_dim": 8625,
+        "backoff": 1,
+        "reward": "time"
+      }
+    },
+    "14400_6_wumpusworld": {
+      "class": "mdpforge.models.discounted.wumpus_world.Model",
+      "display_name": "14400_6_wumpusworld",
+      "state_dim": 14400,
+      "requested_state_dim": 6800,
+      "action_dim": 6,
+      "nnz": 86400,
+      "config": {
+        "state_dim": 6800,
+        "action_dim": 6
+      }
+    },
+    "1177_11_yahtzee_3_3": {
+      "class": "mdpforge.models.discounted.yahtzee.Model",
+      "display_name": "1177_11_yahtzee_3_3",
+      "state_dim": 1177,
+      "requested_state_dim": 1177,
+      "action_dim": 11,
+      "nnz": 324307,
+      "config": {
+        "state_dim": 1177,
+        "dice_count": 3,
+        "category_count": 3
+      }
+    },
+    "12000_6_zenotravel_1_857_6_0.12_0.015": {
+      "class": "mdpforge.models.discounted.zenotravel.Model",
+      "display_name": "12000_6_zenotravel_1_857_6_0.12_0.015",
+      "state_dim": 12000,
+      "requested_state_dim": 12000,
+      "action_dim": 6,
+      "nnz": 126768,
+      "config": {
+        "state_dim": 12000,
+        "fuel_capacity": 6,
+        "flight_failure": 0.12,
+        "accident_probability": 0.015
+      }
+    },
+    "1924_3_zeroconf_2_8_1000_1_0": {
+      "class": "mdpforge.models.discounted.zeroconf.Model",
+      "display_name": "1924_3_zeroconf_2_8_1000_1_0",
+      "state_dim": 1924,
+      "requested_state_dim": 1924,
+      "action_dim": 3,
+      "nnz": 7060,
+      "config": {
+        "state_dim": 1924,
+        "action_dim": 3,
+        "probes": 8,
+        "existing_hosts": 1000,
+        "reset": true,
+        "reward": "time"
+      }
+    }
+  },
+  "solvers": {
+    "mdpforge_vi": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_vi.Solver",
+      "options": {},
+      "parameters": {
+        "initial_value": null,
+        "max_iterations": 100000
+      },
+      "metadata": {
+        "display_name": "VI · mdpforge",
+        "family": "vi",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_qvi": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_qvi.Solver",
+      "options": {},
+      "parameters": {
+        "initial_q_value": null,
+        "max_iterations": 100000
+      },
+      "metadata": {
+        "display_name": "QVI · mdpforge",
+        "family": "qvi",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_mpi": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_mpi.Solver",
+      "options": {},
+      "parameters": {
+        "max_iterations": 100000,
+        "max_evaluation_iterations": 10,
+        "evaluation_precision": null
+      },
+      "metadata": {
+        "display_name": "MPI · mdpforge",
+        "family": "mpi",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_aggvi": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_aggvi.Solver",
+      "options": {},
+      "parameters": {
+        "bellman_iterations": 10,
+        "refinement": "width",
+        "norm_method": "region_size",
+        "with_norm_weights": false,
+        "n_tiles": null,
+        "max_projected_iter": 100,
+        "max_agg_iter": 100000,
+        "max_eval_iter": 100000,
+        "switch_to_vi_ratio": 0.9
+      },
+      "metadata": {
+        "display_name": "Aggregated VI · mdpforge",
+        "family": "experimental",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_aggqvi": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_aggqvi.Solver",
+      "options": {},
+      "parameters": {
+        "bellman_iterations": 50,
+        "max_projected_iter": 100,
+        "max_agg_iter": 100000,
+        "max_eval_iter": 100000,
+        "switch_to_vi_ratio": 0.9
+      },
+      "metadata": {
+        "display_name": "Aggregated QVI · mdpforge",
+        "family": "experimental",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_aggmpi": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_aggmpi.Solver",
+      "options": {},
+      "parameters": {
+        "bellman_iterations": 10,
+        "refinement": "width",
+        "n_tiles": null,
+        "max_projected_iter": 100,
+        "max_policy_iter": 100000,
+        "max_eval_iter": 100000,
+        "switch_to_vi_ratio": 0.9,
+        "max_agg_iter": 100000
+      },
+      "metadata": {
+        "display_name": "Aggregated MPI · mdpforge",
+        "family": "experimental",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_bertsekas": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_bertsekas.Solver",
+      "options": {},
+      "parameters": {
+        "beta_1": 0.1,
+        "beta_2": 0.1,
+        "n_regions": 5,
+        "max_iterations": 100000,
+        "max_evaluation_iterations": 100000
+      },
+      "metadata": {
+        "display_name": "Bertsekas adaptive PI · mdpforge",
+        "family": "experimental",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_chen": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_chen.Solver",
+      "options": {},
+      "parameters": {
+        "aggregation_iterations": 40,
+        "bellman_iterations": 100,
+        "max_iterations": 100000,
+        "step_size": 0.001
+      },
+      "metadata": {
+        "display_name": "Chen aggregated VI · mdpforge",
+        "family": "experimental",
+        "backend": "mdpforge"
+      }
+    },
+    "mdpforge_abate": {
+      "callable": "mdpforge.solvers.discounted.mdpforge_abate.Solver",
+      "options": {},
+      "parameters": {
+        "verbose": false,
+        "max_policy_iterations": 100,
+        "max_value_iterations": 1000,
+        "max_error_matrix_entries": 1000,
+        "direct_threshold": 1000
+      },
+      "metadata": {
+        "display_name": "Abate · mdpforge",
+        "family": "experimental",
+        "backend": "mdpforge"
+      }
+    }
+  },
+  "environment": {
+    "python": "3.12.12",
+    "mdpforge": "0.1.0",
+    "numpy": "2.4.2",
+    "scipy": "1.17.0",
+    "threadpoolctl": "3.7.0",
+    "backends": {}
+  },
+  "machine": {
+    "os": "Windows",
+    "os_release": "11",
+    "architecture": "AMD64",
+    "logical_cpu_count": 20,
+    "thread_environment": {
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "MKL_NUM_THREADS": null,
+      "BLIS_NUM_THREADS": null,
+      "VECLIB_MAXIMUM_THREADS": null,
+      "NUMEXPR_NUM_THREADS": null
+    },
+    "thread_pools": [
+      {
+        "user_api": "blas",
+        "internal_api": "mkl",
+        "num_threads": 14,
+        "prefix": "mkl_rt",
+        "filepath": "C:\\Users\\orsof\\anaconda3\\envs\\benchmark\\Library\\bin\\mkl_rt.2.dll",
+        "version": "2025.3-Product",
+        "threading_layer": "intel"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 20,
+        "prefix": "libiomp",
+        "filepath": "C:\\Users\\orsof\\anaconda3\\envs\\benchmark\\Library\\bin\\libiomp5md.dll",
+        "version": null
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 20,
+        "prefix": "libomp",
+        "filepath": "C:\\Users\\orsof\\anaconda3\\envs\\benchmark\\Library\\bin\\libomp.dll",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 20,
+        "prefix": "libscipy_openblas",
+        "filepath": "C:\\Users\\orsof\\anaconda3\\envs\\benchmark\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-64eda39e79589aedb16f58e5547eb599.dll",
+        "version": "0.3.30",
+        "threading_layer": "pthreads",
+        "architecture": "Haswell"
+      }
+    ],
+    "capture_scope": "benchmark process before solver execution",
+    "numpy_build": {
+      "Compilers": {
+        "c": {
+          "name": "msvc",
+          "linker": "link",
+          "version": "19.44.35222",
+          "commands": "cl.exe"
+        },
+        "cython": {
+          "name": "cython",
+          "linker": "cython",
+          "version": "3.2.4",
+          "commands": "cython"
+        },
+        "c++": {
+          "name": "msvc",
+          "linker": "link",
+          "version": "19.44.35222",
+          "commands": "cl.exe"
+        }
+      },
+      "Machine Information": {
+        "host": {
+          "cpu": "x86_64",
+          "family": "x86_64",
+          "endian": "little",
+          "system": "windows"
+        },
+        "build": {
+          "cpu": "x86_64",
+          "family": "x86_64",
+          "endian": "little",
+          "system": "windows"
+        }
+      },
+      "Build Dependencies": {
+        "blas": {
+          "name": "blas",
+          "found": true,
+          "version": "3.9.0",
+          "detection method": "pkgconfig",
+          "include directory": "C:/Users/orsof/anaconda3/envs/benchmark/Library/include",
+          "lib directory": "C:/Users/orsof/anaconda3/envs/benchmark/Library/lib",
+          "openblas configuration": "unknown",
+          "pc file directory": "C:/Users/orsof/anaconda3/envs/benchmark/Library/lib/pkgconfig"
+        },
+        "lapack": {
+          "name": "lapack",
+          "found": true,
+          "version": "3.9.0",
+          "detection method": "pkgconfig",
+          "include directory": "C:/Users/orsof/anaconda3/envs/benchmark/Library/include",
+          "lib directory": "C:/Users/orsof/anaconda3/envs/benchmark/Library/lib",
+          "openblas configuration": "unknown",
+          "pc file directory": "C:/Users/orsof/anaconda3/envs/benchmark/Library/lib/pkgconfig"
+        }
+      },
+      "Python Information": {
+        "path": "C:/Users/orsof/anaconda3/envs/benchmark/python.exe",
+        "version": "3.12"
+      },
+      "SIMD Extensions": {
+        "baseline": [
+          "X86_V2"
+        ],
+        "found": [
+          "X86_V3"
+        ]
+      }
+    }
+  },
+  "code": {
+    "git": {
+      "commit": "5c9321044d7e9fc572ae397a0a8f75000e8f90a7",
+      "dirty": true
+    }
+  },
+  "results_file": "bench_2026-11-27_11-44-47_465801.csv"
+}

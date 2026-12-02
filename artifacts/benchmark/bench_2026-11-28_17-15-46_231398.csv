@@ -1,0 +1,325 @@
+experiment_id,model,state_dim,requested_state_dim,action_dim,solver,repeat,seed,criterion,discount,epsilon,runtime,validation_method,validation_status,validation_error,validation_runtime,residual,error_bound,status,error
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_vi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_vi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_vi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_qvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_qvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_qvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_mpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_mpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_mpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_aggvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_aggvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_aggvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_aggqvi,1,0,discounted,0.999,0.001,3.4275928999995813,residual,passed,,0.05508390000250074,nan,0.0003407221242923694,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_aggqvi,2,1,discounted,0.999,0.001,3.401509300001635,residual,passed,,0.06049369999891496,nan,0.0003407221242923694,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_aggqvi,3,2,discounted,0.999,0.001,3.4662950999991153,residual,passed,,0.051553299999795854,nan,0.0003407221242923694,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_aggmpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_aggmpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_aggmpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_bertsekas,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_bertsekas,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_bertsekas,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_chen,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_chen,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_chen,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_abate,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_abate,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,160000_4_rooms,160000,160000,4,mdpforge_abate,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_vi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_vi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_vi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_qvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_qvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_qvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_mpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_mpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_mpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_aggvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_aggvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_aggvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_aggqvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_aggqvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_aggqvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_aggmpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_aggmpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_aggmpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_bertsekas,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_bertsekas,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_bertsekas,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_chen,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_chen,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_chen,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_abate,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_abate,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,894916_4_frozen,894916,896000,4,mdpforge_abate,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_vi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_vi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_vi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_qvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_qvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_qvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_mpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_mpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_mpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_aggvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_aggvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_aggvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_aggqvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_aggqvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_aggqvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_aggmpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_aggmpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_aggmpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_bertsekas,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_bertsekas,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_bertsekas,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_chen,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_chen,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_chen,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_abate,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_abate,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,172225_3_mountain_415_415,172225,172800,3,mdpforge_abate,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_vi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_vi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_vi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_qvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_qvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_qvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_mpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_mpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_mpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_aggvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_aggvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_aggvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_aggqvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_aggqvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_aggqvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_aggmpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_aggmpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_aggmpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_bertsekas,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_bertsekas,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_bertsekas,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_chen,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_chen,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_chen,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_abate,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_abate,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2085136_2_cartpole_38_38_38_38,2085136,2097152,2,mdpforge_abate,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_vi,1,0,discounted,0.999,0.001,0.013134100001479965,residual,passed,,0.0010049000011349563,nan,0.00026476482162252047,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_vi,2,1,discounted,0.999,0.001,0.010864199997740798,residual,passed,,0.0012483000027714297,nan,0.00026476482162252047,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_vi,3,2,discounted,0.999,0.001,0.01664109999910579,residual,passed,,0.0009313000009569805,nan,0.00026476482162252047,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_qvi,1,0,discounted,0.999,0.001,0.01159439999901224,residual,passed,,0.0010422999985166825,nan,9.914951704104161e-05,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_qvi,2,1,discounted,0.999,0.001,0.01144199999907869,residual,passed,,0.0008218000002671033,nan,9.914951704104161e-05,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_qvi,3,2,discounted,0.999,0.001,0.011572799998248229,residual,passed,,0.0014293000022007618,nan,9.914951704104161e-05,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_mpi,1,0,discounted,0.999,0.001,0.016818700001749676,residual,passed,,0.0005740999986301176,nan,0.00023215024214096026,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_mpi,2,1,discounted,0.999,0.001,0.01772780000101193,residual,passed,,0.0011340000019117724,nan,0.0002682426725186813,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_mpi,3,2,discounted,0.999,0.001,0.021589800002402626,residual,passed,,0.0008378999991691671,nan,0.00025734826181178483,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_aggvi,1,0,discounted,0.999,0.001,0.07645959999717888,residual,passed,,0.0011688000013236888,nan,0.0006618858492402063,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_aggvi,2,1,discounted,0.999,0.001,0.08461100000204169,residual,passed,,0.0011879999983648304,nan,0.0006618858492402063,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_aggvi,3,2,discounted,0.999,0.001,0.08371160000024247,residual,passed,,0.0009977999980037566,nan,0.0006618858492402063,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_aggqvi,1,0,discounted,0.999,0.001,0.019434899997577304,residual,passed,,0.0005486000009113923,nan,0.0001928686046426263,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_aggqvi,2,1,discounted,0.999,0.001,0.019076599997788435,residual,passed,,0.0009783000023162458,nan,0.0001928686046426263,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_aggqvi,3,2,discounted,0.999,0.001,0.021380199999839533,residual,passed,,0.000968000000284519,nan,0.0001928686046426263,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_aggmpi,1,0,discounted,0.999,0.001,0.06552130000272882,residual,passed,,0.0009720000016386621,nan,0.0005111438170501965,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_aggmpi,2,1,discounted,0.999,0.001,0.05983669999841368,residual,passed,,0.0014989000010245945,nan,0.0005111438170501965,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_aggmpi,3,2,discounted,0.999,0.001,0.05946039999980712,residual,passed,,0.0012009999991278164,nan,0.0005111438170501965,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_bertsekas,1,0,discounted,0.999,0.001,0.13393640000140294,policy,passed,,0.002840299999661511,nan,0.00019961146335845096,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_bertsekas,2,1,discounted,0.999,0.001,0.1372534000001906,policy,passed,,0.002681599999050377,nan,0.00019961146335845096,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_bertsekas,3,2,discounted,0.999,0.001,0.13009329999840702,policy,passed,,0.0029590999984066,nan,0.00019961146335845096,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_chen,1,0,discounted,0.999,0.001,0.00591089999943506,residual,passed,,0.0009605999985069502,nan,0.0006931067133564277,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_chen,2,1,discounted,0.999,0.001,0.003501000002870569,residual,passed,,0.0010134000003745314,nan,0.0006931067133564277,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_chen,3,2,discounted,0.999,0.001,0.004352399999334011,residual,passed,,0.0016126000009535346,nan,0.0006931067133564277,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_abate,1,0,discounted,0.999,0.001,0.39791820000027656,policy,passed,,0.0017632999988563824,nan,0.0006066241979851833,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_abate,2,1,discounted,0.999,0.001,0.40882000000055996,policy,passed,,0.003336699999636039,nan,0.0006066241979851833,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_3_layered_0_60_0.0004166666666666667_0.8,2400,2400,3,mdpforge_abate,3,2,discounted,0.999,0.001,0.4122176999990188,policy,passed,,0.002403700000286335,nan,0.0006066241979851833,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_vi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_vi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_vi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_qvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_qvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_qvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_mpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_mpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_mpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_aggvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_aggvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_aggvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_aggqvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_aggqvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_aggqvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_aggmpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_aggmpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_aggmpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_bertsekas,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_bertsekas,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_bertsekas,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_chen,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_chen,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_chen,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_abate,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_abate,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,10000_10_block_0.85_10,10000,10000,10,mdpforge_abate,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_vi,1,0,discounted,0.999,0.001,0.020424000002094544,residual,passed,,0.0011107000027550384,nan,0.0008804220996696259,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_vi,2,1,discounted,0.999,0.001,0.019882299999153474,residual,passed,,0.0010016999985964503,nan,0.0008804220996696259,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_vi,3,2,discounted,0.999,0.001,0.01925409999967087,residual,passed,,0.0011597000011533964,nan,0.0008804220996696259,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_qvi,1,0,discounted,0.999,0.001,0.02205849999882048,residual,passed,,0.0010848999991139863,nan,0.0008804220996696259,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_qvi,2,1,discounted,0.999,0.001,0.021839799999725074,residual,passed,,0.0009573999996064231,nan,0.0008804220996696259,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_qvi,3,2,discounted,0.999,0.001,0.024824500000249827,residual,passed,,0.0013494000013452023,nan,0.0008804220996696259,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_mpi,1,0,discounted,0.999,0.001,0.028336499999568332,residual,passed,,0.0010285999996995088,nan,0.0008889201836838912,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_mpi,2,1,discounted,0.999,0.001,0.02816309999980149,residual,passed,,0.0009851000031630974,nan,0.0008920031717709362,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_mpi,3,2,discounted,0.999,0.001,0.025055399997654604,residual,passed,,0.00156290000086301,nan,0.0009190641634406561,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_aggvi,1,0,discounted,0.999,0.001,1.1557787999990978,residual,passed,,0.0009907999992719851,nan,0.0009983345883315385,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_aggvi,2,1,discounted,0.999,0.001,1.11341579999862,residual,passed,,0.0009691999985079747,nan,0.0009983345883315385,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_aggvi,3,2,discounted,0.999,0.001,1.1005215000004682,residual,passed,,0.0009434999992663506,nan,0.0009983345883315385,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_aggqvi,1,0,discounted,0.999,0.001,0.018546499999501975,residual,passed,,0.0010114999968209304,nan,0.0009668543038277946,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_aggqvi,2,1,discounted,0.999,0.001,0.01991269999780343,residual,passed,,0.0013087000006635208,nan,0.0009668543038277946,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_aggqvi,3,2,discounted,0.999,0.001,0.01785129999916535,residual,passed,,0.001038200000039069,nan,0.0009668543038277946,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_aggmpi,1,0,discounted,0.999,0.001,0.25602450000224053,residual,passed,,0.001579299998411443,nan,0.0008318954343169046,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_aggmpi,2,1,discounted,0.999,0.001,0.2542780000003404,residual,passed,,0.0011898999982804526,nan,0.0008318954343169046,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_aggmpi,3,2,discounted,0.999,0.001,0.2578331000004255,residual,passed,,0.0010885999981837813,nan,0.0008318954343169046,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_bertsekas,1,0,discounted,0.999,0.001,0.13812049999978626,policy,passed,,0.0038064000000304077,nan,0.0001997028817868782,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_bertsekas,2,1,discounted,0.999,0.001,0.13933589999942342,policy,passed,,0.002420100001472747,nan,0.0001997028817868782,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_bertsekas,3,2,discounted,0.999,0.001,0.14968579999913345,policy,passed,,0.0026346000013290904,nan,0.0001997028817868782,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_chen,1,0,discounted,0.999,0.001,0.2713402999979735,residual,passed,,0.0005674999993061647,nan,0.0009992960166018683,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_chen,2,1,discounted,0.999,0.001,0.2689957000002323,residual,passed,,0.0012964000015927013,nan,0.0009992961160778513,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_chen,3,2,discounted,0.999,0.001,0.26164480000079493,residual,passed,,0.0005975000021862797,nan,0.000999296041470864,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_abate,1,0,discounted,0.999,0.001,0.328728599997703,policy,passed,,0.003096799999184441,nan,0.0006066244111481387,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_abate,2,1,discounted,0.999,0.001,0.3359773000011046,policy,passed,,0.002407100000709761,nan,0.0006066244111481387,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,1600_3_wattsstrogatz_0_8_0.15_0.05_0.8,1600,1600,3,mdpforge_abate,3,2,discounted,0.999,0.001,0.34334600000147475,policy,passed,,0.0025185000013152603,nan,0.0006066244111481387,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_vi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_vi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_vi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_qvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_qvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_qvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_mpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_mpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_mpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_aggvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_aggvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_aggvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_aggqvi,1,0,discounted,0.999,0.001,3.5973374000022886,residual,passed,,0.3248137000009592,nan,9.094947017733313e-10,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_aggqvi,2,1,discounted,0.999,0.001,3.5161589000017557,residual,passed,,0.31926320000275155,nan,9.094947017733313e-10,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_aggqvi,3,2,discounted,0.999,0.001,3.4649208999981056,residual,passed,,0.3407435000008263,nan,9.094947017733313e-10,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_aggmpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_aggmpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_aggmpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_bertsekas,1,0,discounted,0.999,0.001,0.6322274999984074,policy,passed,,0.5565051000012318,nan,0.00012279224392847013,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_bertsekas,2,1,discounted,0.999,0.001,0.6519637000019429,policy,passed,,0.5616971000017656,nan,0.00012279224392847013,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_bertsekas,3,2,discounted,0.999,0.001,0.6498852000004263,policy,passed,,0.5726520999996865,nan,0.00012279224392847013,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_chen,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_chen,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_chen,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_abate,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_abate,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,2400_10_garnet_0.85_1.0,2400,2400,10,mdpforge_abate,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_vi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_vi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_vi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_qvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_qvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_qvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_mpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_mpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_mpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_aggvi,1,0,discounted,0.999,0.001,1.1699646999986726,residual,passed,,0.328090400002111,nan,9.094947017731294e-08,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_aggvi,2,1,discounted,0.999,0.001,1.280463500002952,residual,passed,,0.31694299999799114,nan,9.094947017731294e-08,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_aggvi,3,2,discounted,0.999,0.001,1.292003399998066,residual,passed,,0.2872234999995271,nan,9.094947017731294e-08,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_aggqvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_aggqvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_aggqvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_aggmpi,1,0,discounted,0.999,0.001,2.396288600000844,residual,passed,,0.3199282999994466,nan,5.002220859752211e-09,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_aggmpi,2,1,discounted,0.999,0.001,2.4116522000003897,residual,passed,,0.24957010000071023,nan,5.002220859752211e-09,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_aggmpi,3,2,discounted,0.999,0.001,2.488255099997332,residual,passed,,0.2677084000024479,nan,5.002220859752211e-09,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_bertsekas,1,0,discounted,0.999,0.001,0.4303896999990684,policy,passed,,0.5891496000003826,nan,2.1827872842555105e-08,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_bertsekas,2,1,discounted,0.999,0.001,0.441041199999745,policy,passed,,0.5718672000002698,nan,2.1827872842555105e-08,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_bertsekas,3,2,discounted,0.999,0.001,0.43653510000149254,policy,passed,,0.5686377000020002,nan,2.1827872842555105e-08,success,
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_chen,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_chen,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_chen,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_abate,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_abate,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,8000_2_accesscontrol,8000,8000,2,mdpforge_abate,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_vi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_vi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_vi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_qvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_qvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_qvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_mpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_mpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_mpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_aggvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_aggvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_aggvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_aggqvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_aggqvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_aggqvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_aggmpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_aggmpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_aggmpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_bertsekas,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_bertsekas,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_bertsekas,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_chen,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_chen,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_chen,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_abate,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_abate,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,912673_3_queuenetwork_96,912673,896000,3,mdpforge_abate,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_vi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_vi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_vi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_qvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_qvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_qvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_mpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_mpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_mpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_aggvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_aggvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_aggvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_aggqvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_aggqvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_aggqvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_aggmpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_aggmpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_aggmpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_bertsekas,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_bertsekas,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_bertsekas,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_chen,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_chen,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_chen,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_abate,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_abate,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,384400_9_tandem,384400,384000,9,mdpforge_abate,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_vi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_vi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_vi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_qvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_qvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_qvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_mpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_mpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_mpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_aggvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_aggvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_aggvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_aggqvi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_aggqvi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_aggqvi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_aggmpi,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_aggmpi,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_aggmpi,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_bertsekas,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_bertsekas,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_bertsekas,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_chen,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_chen,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_chen,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_abate,1,0,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_abate,2,1,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s
+2c60abf1-0f0c-4e90-8403-177c742e6355,999698_2_trafficcontrol_1_706_0.45_0.35,999698,998400,2,mdpforge_abate,3,2,discounted,0.999,0.001,nan,unknown,not_run,,nan,nan,nan,timeout,Trial exceeded timeout of 5 s

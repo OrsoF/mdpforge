@@ -6,6 +6,25 @@ from collections.abc import Sequence
 from importlib import import_module
 from importlib.util import find_spec
 
+_MODEL_CATEGORIES = (
+    "abstract",
+    "navigation",
+    "distributed_systems",
+    "service_operations",
+    "asset_management",
+    "games_and_puzzles",
+)
+
+
+def _validate_model_category(category):
+    if category is not None and (
+        not isinstance(category, str) or category not in _MODEL_CATEGORIES
+    ):
+        raise ValueError(
+            f"Unknown model category {category!r}. Available categories: "
+            + ", ".join(_MODEL_CATEGORIES)
+        )
+
 
 def _read_metadata(directory):
     """Yield public module names and independently parsed metadata dictionaries."""
@@ -32,6 +51,31 @@ def _read_metadata(directory):
                     raise TypeError(f"{source.name}: METADATA must be a literal dict")
                 break
         yield source.name[:-3], metadata
+
+
+def _recorded_model_recipes(records, *, resolve_categories=False):
+    """Read catalogue IDs and recover missing categories in older manifests."""
+    categories = {}
+    for name, record in records.items():
+        module, _, class_name = (record.get("class") or "").rpartition(".")
+        package, _, recipe = module.rpartition(".")
+        category = record.get("category")
+        if package == "mdpforge.models":
+            package = "mdpforge.models.discounted"
+        if class_name != "Model" or package not in (
+            "mdpforge.models.discounted",
+            "mdpforge.models.total",
+        ):
+            yield name, (None, category)
+            continue
+        if resolve_categories and category is None:
+            if package not in categories:
+                categories[package] = {
+                    entry["name"]: entry.get("category")
+                    for entry in import_module(package).list_models()
+                }
+            category = categories[package].get(recipe)
+        yield name, (recipe, category)
 
 
 def _filter_solver_entries(entries, *, family=None, backend=None):
