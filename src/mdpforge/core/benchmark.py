@@ -101,7 +101,9 @@ class Benchmark:
 
         lines.extend(["", f"Solvers ({solver_count})"])
         for name, (_, options) in self._solvers.items():
-            option_text = ", ".join(f"{key}={value!r}" for key, value in options.items())
+            option_text = ", ".join(
+                f"{key}={value!r}" for key, value in options.items()
+            )
             lines.append(f"  {name} ({option_text})" if options else f"  {name}")
         if not self._solvers:
             lines.append("  No solvers registered.")
@@ -818,9 +820,7 @@ class Benchmark:
                                     f" | {execution_counts['timeout']} timeouts"
                                 )
                                 if validate:
-                                    message += (
-                                        f" | {validation_counts['failed']} validation failures"
-                                    )
+                                    message += f" | {validation_counts['failed']} validation failures"
                                 print(message, flush=True)
                                 next_progress = (percent // 5 + 1) * 5
             if verbose == 1:
