@@ -1,6 +1,6 @@
 <h1 align="center">MDPForge</h1>
 
-<p align="center"><strong>Finite Markov decision processes and reproducible solver benchmarks in Python.</strong></p>
+<p align="center"><strong>Finite Markov Decision Processes solving benchmarks in Python.</strong></p>
 
 <p align="center">
   <a href="https://github.com/OrsoF/mdpforge/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/OrsoF/mdpforge/ci.yml?branch=main&amp;label=Tests" alt="Tests"></a>
