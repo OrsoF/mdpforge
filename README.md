@@ -38,12 +38,6 @@ result.export_csv("results.csv")
 result.plot_performance_profile()
 ```
 
-The export writes trial results to CSV and experiment settings to a companion JSON manifest. Keep both files together to reopen the results with `BenchmarkResult.from_csv()`.
-
-## Comparing solution quality
-
-`validate=True` checks solution quality after solver timing and records the outcome in `validation_status`, separately from execution status. Discounted checks can bound value error, and the total-reward check covers absorbing models with no cycles among nonterminal states. Average-reward checks report a residual diagnostic. See the [validation guide](https://github.com/OrsoF/mdpforge/blob/main/docs/solvers.md#precision-stopping-and-validation).
-
 ## Visualizations
 
 ![Performance profiles showing the share of models solved within a runtime factor of the fastest eligible solver, grouped by backend.](https://raw.githubusercontent.com/OrsoF/mdpforge/main/artifacts/figures/gallery_performance_profiles.png)
