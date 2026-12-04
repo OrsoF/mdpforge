@@ -15,7 +15,7 @@ mdpforge is a research tool for finite Markov decision processes (MDPs). Its cur
 1. Select catalogue models and solvers, or register custom ones through the Python API.
 2. Set the reward criterion, model parameters, solver options, precision, seeds, repeats and trial timeout explicitly.
 3. Run comparisons with `Benchmark`; use `ScalingBenchmark` to study model families at several sizes.
-4. Request solution certification with `validate=True` when supported, separately from solver timing.
+4. Record the validation mode explicitly. `validate=True` is the default and checks solutions after solver timing. Use `validate=False` to skip checks.
 5. Export results and experiment settings, reload them, and compare runtime, failures, coverage and certified error bounds through summaries and plots.
 
 ## Requirements
@@ -39,6 +39,6 @@ Completion requires reloadable data and manifests, curves with execution and cer
 
 ## Scope and completion criteria
 
-Support discounted, finite total and average reward. Discounted certification is available; total certification currently covers absorbing acyclic models; average certification is unavailable. Define the audited solver versions, model set, parameter ranges and aggregation rule before each study; report reward criteria separately.
+Support discounted, finite total and average reward. Discounted certification is available. Total certification currently covers absorbing acyclic models. Average reward reports a Bellman residual diagnostic without an error bound. Define the audited solver versions, model set, parameter ranges and aggregation rule before each study, and report reward criteria separately.
 
 The studies must provide separate industrial solver rankings with coverage and performance profiles for total, discounted and average reward, a verdict on linear programming competitiveness, an MPI inner-precision study with a recommended default where supported by the results, and a comparison of aggregated methods and baselines in `JAIR.ipynb` including memory use and representation savings. State the model set and accuracy target behind each conclusion, show important exceptions, and report when no single solver or precision value is consistently best. Save reloadable results and experiment settings from a short Python script or notebook. See the [model](adding-a-model.md) and [solver](adding-a-solver.md) guides for extension details.

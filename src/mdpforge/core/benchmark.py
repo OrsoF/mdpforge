@@ -1,6 +1,7 @@
 """Benchmark finite MDP solvers under a selected reward criterion."""
 
 import random
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import replace
 from time import perf_counter
@@ -80,6 +81,32 @@ class Benchmark:
         self._mdps: list[MDP] = []
         self._solvers = {}  # unique key -> (solver class/function, options)
         self._custom_validation_methods: dict[str, str] = {}
+
+    def display(self) -> None:
+        """Print the current benchmark configuration and pairs per repeat."""
+        model_count = len(self._mdps)
+        solver_count = len(self._solvers)
+        lines = [
+            f"{type(self).__name__} ({self.criterion})",
+            f"Model/solver pairs per repeat = {model_count * solver_count}",
+            "",
+            f"Models ({model_count})",
+        ]
+        for model in self._mdps:
+            lines.append(
+                f"  {model.name} (states={model.state_dim}, actions={model.action_dim})"
+            )
+        if not self._mdps:
+            lines.append("  No models registered.")
+
+        lines.extend(["", f"Solvers ({solver_count})"])
+        for name, (_, options) in self._solvers.items():
+            option_text = ", ".join(f"{key}={value!r}" for key, value in options.items())
+            lines.append(f"  {name} ({option_text})" if options else f"  {name}")
+        if not self._solvers:
+            lines.append("  No solvers registered.")
+
+        print("\n".join(lines))
 
     def reset(self, *, models=True, solvers=True):
         """Reset registrations; previously returned BenchmarkResult objects are kept.
@@ -563,7 +590,7 @@ class Benchmark:
         *,
         repeats=3,
         seed=0,
-        verbose=False,
+        verbose: int = 0,
         timeout=60,
         validate=True,
     ) -> BenchmarkResult:
@@ -583,8 +610,8 @@ class Benchmark:
         without a gain, against precision; ``residual`` records this diagnostic
         without certifying relative value error.
 
-        ``verbose=True`` prints trial progress, runtime and failure details
-        outside solver timing.
+        ``verbose``: 0 (False) is silent, 1 (True) prints progress at 5% milestones
+        and a final summary, and 2 prints per-trial runtime and failure details.
 
         Each solver receives an independent copy of its MDP. Seeds are paired
         across solvers and MDPs for each repeat. Global NumPy and Python RNG
@@ -618,6 +645,8 @@ class Benchmark:
             raise ValueError("repeats must be a positive integer")
         if type(seed) is not int or not 0 <= seed < 2**32 - repeats:
             raise ValueError("seed must allow valid NumPy seeds for every repeat")
+        if not isinstance(verbose, int) or verbose not in (0, 1, 2):
+            raise ValueError("verbose must be 0 (False), 1 (True), or 2")
         if type(validate) is not bool:
             raise ValueError("validate must be a bool")
         if timeout is not None and (
@@ -635,6 +664,16 @@ class Benchmark:
         rows = []
         numpy_state, random_state = np.random.get_state(), random.getstate()
         try:
+            if verbose == 1:
+                total_trials = len(self._mdps) * len(self._solvers) * repeats
+                next_progress = 5
+                execution_counts = Counter()
+                validation_counts = Counter()
+                validation_mode = "enabled" if validate else "disabled"
+                print(
+                    f"Benchmark starting | {total_trials} trials | validation {validation_mode}",
+                    flush=True,
+                )
             experiment = capture_experiment(
                 self._mdps,
                 self._solvers,
@@ -650,7 +689,7 @@ class Benchmark:
             for model in self._mdps:
                 for solver_name, (constructor, kwargs) in self._solvers.items():
                     for repeat in range(repeats):
-                        if verbose:
+                        if verbose == 2:
                             print(
                                 f"{model.name} / {solver_name} "
                                 f"[{repeat + 1}/{repeats}]: ",
@@ -759,7 +798,7 @@ class Benchmark:
                                 "error": error,
                             }
                         )
-                        if verbose:
+                        if verbose == 2:
                             message = f"{status} ({runtime:.3f} s)"
                             if error:
                                 message += f" — {error}"
@@ -768,6 +807,36 @@ class Benchmark:
                             if validation_error:
                                 message += f" — {validation_error}"
                             print(message, flush=True)
+                        elif verbose == 1:
+                            execution_counts[status] += 1
+                            validation_counts[validation_status] += 1
+                            completed = len(rows)
+                            percent = 100 * completed // total_trials
+                            if next_progress <= percent < 100:
+                                message = (
+                                    f"{percent:3d}% | {completed}/{total_trials} trials"
+                                    f" | {execution_counts['timeout']} timeouts"
+                                )
+                                if validate:
+                                    message += (
+                                        f" | {validation_counts['failed']} validation failures"
+                                    )
+                                print(message, flush=True)
+                                next_progress = (percent // 5 + 1) * 5
+            if verbose == 1:
+                message = (
+                    f"Benchmark finished | {total_trials} trials"
+                    f" | execution: {execution_counts['success']} succeeded,"
+                    f" {execution_counts['timeout']} timed out,"
+                    f" {execution_counts['error']} errors"
+                )
+                if validate:
+                    message += (
+                        f" | validation: {validation_counts['passed']} passed,"
+                        f" {validation_counts['failed']} failed,"
+                        f" {validation_counts['not_run']} not run"
+                    )
+                print(message, flush=True)
         finally:
             np.random.set_state(numpy_state)
             random.setstate(random_state)

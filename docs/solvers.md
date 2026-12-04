@@ -1,6 +1,6 @@
 # Solver catalogue
 
-This page lists the public solver entries in MDPForge: 50 discounted, 19 total-reward and eight average-reward entries. Names are the identifiers accepted by `Benchmark.add_solver()` in the corresponding reward catalogue. Entries include implementations, adapters and named parameter profiles; their count is not a count of independent algorithms or a performance ranking. Catalogue membership does not establish that an optional library is installed.
+MDPForge lists 48 discounted, 23 total-reward and 14 average-reward solver entries. `Benchmark.add_solver()` accepts the identifiers in the corresponding reward catalogue. Entries include implementations, adapters and named parameter profiles. Optional backends require their own dependencies.
 
 [Sources](#sources-and-integrations) · [Discounted solvers](#discounted-solvers) · [Total-reward solvers](#total-reward-solvers) · [Average-reward solvers](#average-reward-solvers) · [Precision and validation](#precision-stopping-and-validation) · [Python catalogue](#browse-from-python)
 
@@ -77,9 +77,7 @@ Use `Benchmark()` or `Benchmark(criterion="discounted")`, with `0 < discount < 1
 | [`mdptoolbox_mpi`](../src/mdpforge/solvers/discounted/mdptoolbox_mpi.py) | MDPToolbox | Native synchronous, truncated evaluation with ten inner updates by default. | Native MPI; `epsilon=ε`. | MDPToolbox API |
 | [`mdpsolver_mpi`](../src/mdpforge/solvers/discounted/mdpsolver_mpi.py) | MDPSolver | Standard partial evaluation; native initialization unless supplied. | Native; `tolerance=ε`, `parIterLim=10` by default. | MDPSolver API |
 | [`mdpsolver_mpigs`](../src/mdpforge/solvers/discounted/mdpsolver_mpigs.py) | MDPSolver | GS partial evaluation; native initialization unless supplied. | Native; tolerance ε and configurable partial-evaluation limit. | MDPSolver API |
-| [`mdpsolver_mpigs_init`](../src/mdpforge/solvers/discounted/mdpsolver_mpigs_init.py) | MDPSolver | GS profile with explicitly zero-initialized values and policy. | Native; tolerance ε and configurable partial-evaluation limit. | MDPSolver profile |
 | [`mdpsolver_mpisor`](../src/mdpforge/solvers/discounted/mdpsolver_mpisor.py) | MDPSolver | SOR partial evaluation; configurable relaxation and initialization. | Native; tolerance ε and configurable partial-evaluation limit. | MDPSolver API |
-| [`mdpsolver_mpisor_init`](../src/mdpforge/solvers/discounted/mdpsolver_mpisor_init.py) | MDPSolver | SOR profile with explicitly zero-initialized values and policy. | Native; tolerance ε and configurable partial-evaluation limit. | MDPSolver profile |
 | [`marmote_mpi`](../src/mdpforge/solvers/discounted/marmote_mpi.py) | Marmote | Native `PolicyIterationModified`; ten inner updates by default; returns values without a policy. | Native outer/inner tolerances; inner ε defaults to outer ε. | Marmote API |
 | [`marmote_mpigs`](../src/mdpforge/solvers/discounted/marmote_mpigs.py) | Marmote | Native GS modified PI; ten inner updates by default; returns values without a policy. | Native outer/inner tolerances and iteration budgets. | Marmote API |
 | [`madupite_opi`](../src/mdpforge/solvers/discounted/madupite_opi.py) | madupite | Optimistic PI with a fixed Richardson evaluation budget, default 20. | Native outer tolerance ε(1−γ). | madupite/PETSc profile |
@@ -112,13 +110,15 @@ Use `Benchmark()` or `Benchmark(criterion="discounted")`, with `0 < discount < 1
 | [`mdpforge_aggqvi`](../src/mdpforge/solvers/discounted/mdpforge_aggqvi.py) | MDPForge | Progressive Q-value aggregation with synchronous full-state Bellman batches and VI fallback. | Projected/refinement checks plus full value residual ≤ ε(1−γ); fallback VI tolerance. | Local aggregation implementation |
 | [`mdpforge_aggmpi`](../src/mdpforge/solvers/discounted/mdpforge_aggmpi.py) | MDPForge | Aggregate policy evaluation with progressive refinement, full-state Bellman updates and a full-state evaluation fallback. | Full residual < ε(1−γ) at policy improvement. | Local aggregation implementation |
 | [`mdpforge_envvi`](../src/mdpforge/solvers/discounted/mdpforge_envvi.py) | MDPForge | Progressive lower/upper Bellman envelopes using compressed transitions. | Default residual polishing; optional `envelope` stop at half-width ≤ ε. | Local envelope implementation |
-| [`mdpforge_bertsekas`](../src/mdpforge/solvers/discounted/mdpforge_bertsekas.py) | MDPForge | PI with synchronous policy evaluation, adaptive aggregate linear-system corrections and final full-state policy evaluation. | Policy stability; inner span and final evaluation tolerances. | Bertsekas and Castanon, *Adaptive Aggregation Methods for Infinite Horizon Dynamic Programming*, module adaptation |
-| [`mdpforge_abate`](../src/mdpforge/solvers/discounted/mdpforge_abate.py) | MDPForge | Adaptive aggregate policy evaluation, deterministic median refinement and full-state PI fallback; reward shift undone on return. | Policy stability or fallback iteration budget; error bounds for each region's policy evaluation. | Abate, Ceska and Kwiatkowska (2016), module adaptation |
+| [`mdpforge_bertsekas`](../src/mdpforge/solvers/discounted/mdpforge_bertsekas.py) | MDPForge | PI with synchronous policy evaluation and adaptive aggregate corrections. A stable policy triggers full-state reevaluation. | Puterman policy criterion, full residual < ε(1−γ)/(2γ). | Bertsekas and Castanon, *Adaptive Aggregation Methods for Infinite Horizon Dynamic Programming*, module adaptation |
+| [`mdpforge_abate`](../src/mdpforge/solvers/discounted/mdpforge_abate.py) | MDPForge | Adaptive aggregate policy evaluation, median refinement and full-state PI fallback. The return undoes the reward shift. | Puterman policy criterion, full residual < ε(1−γ)/(2γ), including the fallback. | Abate, Ceska and Kwiatkowska (2016), module adaptation |
 | [`mdpforge_chen`](../src/mdpforge/solvers/discounted/mdpforge_chen.py) | MDPForge | Alternates synchronous full-state Bellman sweeps with stochastic-approximation updates that sample one state per region. | Full-state Bellman variation < ε(1−γ). | Chen-named local variant; no paper cited in module |
 
 ## Total-reward solvers
 
 Use `Benchmark(criterion="total")` and the [total-reward model catalogue](models.md#total-reward-recipes). Constructors take `(model, ...)`, without a discount. These methods require a finite-return problem under their respective assumptions; setting γ to 1 in a discounted problem does not establish those assumptions. Local total-reward formulations use declared `terminal_states`, with absorbing zero-reward terminals. A small undiscounted residual alone is not a general bound on value error.
+
+The stochastic shortest-path (SSP) entries below require strictly negative rewards outside the terminals and a policy that reaches a terminal from every state. They use a policy value and an upper value bound to check the solution gap internally, including on cyclic models. The separate benchmark certificate still requires acyclic nonterminal transitions.
 
 ### Value iteration (`vi`)
 
@@ -126,8 +126,11 @@ Use `Benchmark(criterion="total")` and the [total-reward model catalogue](models
 | --- | --- | --- | --- | --- |
 | [`mdpforge_vi`](../src/mdpforge/solvers/total/mdpforge_vi.py) | MDPForge | Synchronous undiscounted VI from zero values. | Bellman variation ≤ ε. | Local implementation |
 | [`mdpforge_gsvi`](../src/mdpforge/solvers/total/mdpforge_gsvi.py) | MDPForge | In-place GS sweeps from zero values. | Full residual ≤ ε. | Local implementation |
+| [`mdpforge_gs_vi`](../src/mdpforge/solvers/total/mdpforge_gs_vi.py) | MDPForge | In-place GS updates of an upper value bound for SSPs. | Maximum SSP bound gap ≤ ε. | Local SSP implementation |
 | [`mdpforge_tvi`](../src/mdpforge/solvers/total/mdpforge_tvi.py) | MDPForge | Strongly connected components solved in dependency order; singleton self-loops handled directly. | Local VI tolerances and final full residual check. | Dai, Mausam, Weld and Goldsmith (JAIR 2011), Algorithm 2 adaptation |
 | [`mdpforge_ftvi`](../src/mdpforge/solvers/total/mdpforge_ftvi.py) | MDPForge | Bound-certified action elimination then TVI over all states; falls back to TVI without uniform absorption bounds. | Final full residual check after pruning. | Dai et al. (JAIR 2011), Algorithm 3 adaptation |
+| [`mdpforge_lrtdp`](../src/mdpforge/solvers/total/mdpforge_lrtdp.py) | MDPForge | Sampled greedy trials with labels for locally solved states in SSPs. | Maximum SSP bound gap ≤ ε. | Bonet and Geffner (2003), adaptation |
+| [`mdpforge_prioritized_sweeping`](../src/mdpforge/solvers/total/mdpforge_prioritized_sweeping.py) | MDPForge | Schedules SSP updates at predecessor states by Bellman residual. | Maximum SSP bound gap ≤ ε. | Local SSP implementation |
 | [`marmote_vi`](../src/mdpforge/solvers/total/marmote_vi.py) | Marmote | Native `TotalRewardMDP.ValueIteration`; returns values and policy. | Native VI with tolerance ε and outer budget. | Marmote API |
 | [`marmote_vigs`](../src/mdpforge/solvers/total/marmote_vigs.py) | Marmote | Native total-reward `ValueIterationGS`; returns values and policy. | Native GS VI with tolerance ε and outer budget. | Marmote API |
 
@@ -163,6 +166,7 @@ Use `Benchmark(criterion="total")` and the [total-reward model catalogue](models
 | [`mdpforge_aggqvi`](../src/mdpforge/solvers/total/mdpforge_aggqvi.py) | MDPForge | Progressive Q-value aggregation and full-state VI fallback. | Full value residual ≤ ε, including the fallback. | Local total-reward adaptation |
 | [`mdpforge_aggmpi`](../src/mdpforge/solvers/total/mdpforge_aggmpi.py) | MDPForge | Progressively refined aggregate policy evaluation with full-state evaluation fallback. | Full residual ≤ ε at policy improvement. | Local total-reward adaptation |
 | [`mdpforge_sharp`](../src/mdpforge/solvers/total/mdpforge_sharp.py) | MDPForge | Hierarchical adaptive blocks, concrete-state local VI and frozen boundaries; boundary changes trigger re-solving. | Global change check followed by full residual ≤ ε. | Evangelidis, Vázquez and Gerasimou (FSE 2026), module adaptation |
+| [`mdpforge_lao_search`](../src/mdpforge/solvers/total/mdpforge_lao_search.py) | MDPForge | Expands states reachable under greedy actions and performs restricted VI for SSPs. | Maximum SSP bound gap ≤ ε. | LAO*-style local adaptation |
 
 ## Average-reward solvers
 
@@ -172,14 +176,20 @@ The [shared result adapter](../src/mdpforge/solvers/average/_common.py) subtract
 
 | Solver | Library | Method and differences | Stopping rule | Source or reference |
 | --- | --- | --- | --- | --- |
+| [`marmote_vi`](../src/mdpforge/solvers/average/marmote_vi.py) | Marmote | Native `AverageMDP.ValueIteration`. | Native VI tolerance ε and outer budget. | Marmote API, family `vi` |
 | [`marmote_rvi`](../src/mdpforge/solvers/average/marmote_rvi.py) | Marmote | `AverageMDP.RelativeValueIteration` for unichain problems; returns potential, policy and gain. | Native RVI tolerance ε and outer budget. | Marmote API; family `vi` |
 | [`mdptoolbox_rvi`](../src/mdpforge/solvers/average/mdptoolbox_rvi.py) | MDPToolbox | Native RVI; returns potential, policy and average reward estimate. | Native span tolerance ε and outer budget. | MDPToolbox API; family `vi` |
 | [`mdpax_rvi`](../src/mdpforge/solvers/average/mdpax_rvi.py) | MDPax | JAX RVI over padded CSR successors. Returns potential, policy and reference-state gain. | Native span tolerance ε and outer budget. | MDPax API; family `vi` |
 | [`mdpsolver_vi`](../src/mdpforge/solvers/average/mdpsolver_vi.py) | MDPSolver | Standard average-reward VI for constant-gain problems; returns potential and policy. | Native span tolerance ε. | MDPSolver API; family `vi` |
 | [`mdpsolver_pi`](../src/mdpforge/solvers/average/mdpsolver_pi.py) | MDPSolver | Standard average-reward policy evaluation and improvement for constant-gain problems. | Native PI; tolerance ε. | MDPSolver API; family `pi` |
 | [`marmote_mpi`](../src/mdpforge/solvers/average/marmote_mpi.py) | Marmote | Native unichain MPI; returns potential, policy and gain; ten inner updates by default. | Native outer/inner tolerances and iteration budgets. | Marmote API; family `mpi` |
+| [`marmote_mpigs`](../src/mdpforge/solvers/average/marmote_mpigs.py) | Marmote | Native `AverageMDP.PolicyIterationModifiedGS` with sequential updates. | Native outer/inner tolerances and iteration budgets. | Marmote API, family `mpi` |
+| [`marmote_mpi_adaptive`](../src/mdpforge/solvers/average/marmote_mpi_adaptive.py) | Marmote | Native `AverageMDP.PolicyIterationModifiedAdaptive` with adaptive evaluation tolerance. | Native outer tolerance and evaluation options. | Marmote API, family `mpi` |
 | [`mdpsolver_mpi`](../src/mdpforge/solvers/average/mdpsolver_mpi.py) | MDPSolver | Standard partial evaluation for constant-gain problems; ten inner updates by default. | Native span tolerance ε and partial-evaluation limit. | MDPSolver API; family `mpi` |
 | [`scipy_primal`](../src/mdpforge/solvers/average/scipy_primal.py) | SciPy/HiGHS | Minimize scalar gain subject to Bellman inequalities, fixing the reference potential to zero; no policy. | HiGHS success status and native tolerances. | SciPy `linprog` API; family `lp` |
+| [`scipy_dual`](../src/mdpforge/solvers/average/scipy_dual.py) | SciPy/HiGHS | Maximize reward over stationary state-action occupancy. Returns gain and relative potential from multipliers, with no policy. | HiGHS success status and native tolerances. | SciPy `linprog` API, family `lp` |
+| [`pyomo_primal`](../src/mdpforge/solvers/average/pyomo_primal.py) | Pyomo/HiGHS | Minimize scalar gain with Bellman inequalities and a fixed reference potential. Returns gain and potential, with no policy. | Native optimal termination required. | Pyomo HiGHS API, family `lp` |
+| [`pyomo_dual`](../src/mdpforge/solvers/average/pyomo_dual.py) | Pyomo/HiGHS | Stationary occupancy maximization. Returns gain and relative potential from constraint multipliers, with no policy. | Native optimal termination required. | Pyomo HiGHS API, family `lp` |
 
 ## Precision, stopping and validation
 
@@ -191,7 +201,7 @@ For discounted reward, the classical value-error bound is `max(abs(T(V) - V)) / 
 
 For total reward, the current value-error certificate covers absorbing acyclic models, using declared zero-reward absorbing terminals; a cyclic finite-return model may lie outside that certificate even when a solver can handle it. For average reward, the current benchmark can check `max(abs(T(h) - h - gain))`, or the span of `T(h) - h` when no gain is returned, against `precision`. Passing this diagnostic does not certify relative value error; an unavailable error bound remains `NaN`.
 
-Set `validate=True` explicitly when requesting checks, or `validate=False` to omit them. Validation runs after solver timing, in the parent process and outside the trial timeout. `status="success"` means execution completed without an exception; inspect `validation_status`, `validation_error`, `validation_runtime` and any available error bound separately. A failed validation does not overwrite execution status or solver runtime.
+`validate=True` is the default. Set `validate=False` to skip checks. Validation runs after solver timing, in the parent process and outside the trial timeout. `status="success"` means execution completed without an exception. Read `validation_status`, `validation_error`, `validation_runtime` and any available error bound separately.
 
 Timing includes solver construction, backend conversions and `run()`; model construction, copying, seed setup, logging and validation are outside that interval. Trial seeds are paired and global NumPy/Python RNG states restored, but initialization and private backend RNGs can differ. Compare recorded configurations and distinguish cold/warm compilation and cache conditions; no universal ranking follows from algorithm names alone.
 

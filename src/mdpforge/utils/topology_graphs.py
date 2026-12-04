@@ -48,13 +48,17 @@ class TopologyMDP(MDP):
                 self.state_dim,
             )
         )
+        # Layered derives the fraction from the state count already in the name.
+        goal_fraction_label = str(self.goal_fraction)
+        if slug == "layered":
+            goal_fraction_label = f"{self.goal_fraction:.5g}"
         suffix = "_".join(
             map(
                 str,
                 (
                     self.seed,
                     *parameters,
-                    self.goal_fraction,
+                    goal_fraction_label,
                     self.preferred_probability,
                 ),
             )

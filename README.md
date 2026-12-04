@@ -1,6 +1,6 @@
 <h1 align="center">MDPForge</h1>
 
-<p align="center"><strong>Finite Markov Decision Processes solving benchmarks in Python.</strong></p>
+<p align="center"><strong>Solver benchmarks for finite Markov decision processes in Python.</strong></p>
 
 <p align="center">
   <a href="https://github.com/OrsoF/mdpforge/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/OrsoF/mdpforge/ci.yml?branch=main&amp;label=Tests" alt="Tests"></a>
@@ -28,21 +28,28 @@ Compare value iteration (VI) and modified policy iteration (MPI) on a small Room
 ```python
 from mdpforge import Benchmark
 
-bench = Benchmark()
-bench.add_mdp("rooms", size="tiny")
-bench.add_solver("mdpforge_vi")
-bench.add_solver("mdpforge_mpi")
+if __name__ == "__main__":
+    bench = Benchmark()
+    bench.add_mdp("rooms", size="tiny")
+    bench.add_solver("mdpforge_vi")
+    bench.add_solver("mdpforge_mpi")
 
-result = bench.run(discount=0.9, precision=1e-3, repeats=3, seed=0, validate=True)
-result.export_csv("results.csv")
-result.plot_performance_profile()
+    result = bench.run(discount=0.9, precision=1e-3, repeats=3, seed=0, validate=True)
+    result.export_csv("results.csv")
+    result.plot_performance_profile()
 ```
+
+Run the example as a Python script. The `__main__` guard lets benchmark worker processes import the script safely. Keep `results.csv` and `results.experiment.json` together to reopen the run with `BenchmarkResult.from_csv("results.csv")`.
+
+## Comparing solution quality
+
+`validate=True` is the default. Checks run after solver timing and report `validation_status` separately from execution `status`. Discounted checks can bound value or policy error. The total-reward check covers absorbing models with acyclic nonterminal transitions. Average reward has a Bellman residual check. See the [validation guide](https://github.com/OrsoF/mdpforge/blob/main/docs/solvers.md#precision-stopping-and-validation) for the limits of each check.
 
 ## Visualizations
 
-![Performance profiles showing the share of models solved within a runtime factor of the fastest eligible solver, grouped by backend.](https://raw.githubusercontent.com/OrsoF/mdpforge/main/artifacts/figures/gallery_performance_profiles.png)
+![Runtime performance profiles of nine solvers on 126 discounted models.](https://raw.githubusercontent.com/OrsoF/mdpforge/main/artifacts/figures/benchmark_performance_profile.png)
 
-The November 2026 campaign compared 17 solvers on 102 catalogue recipes. The figure uses only the first repeat and counts runs that passed validation. See the [campaign manifest](https://github.com/OrsoF/mdpforge/blob/main/artifacts/results/backend_profiles_small_20261107/campaign.json) and the [data and plotting instructions](https://github.com/OrsoF/mdpforge/tree/main/artifacts/results/backend_profiles_small_20261107).
+The saved November 27, 2026 run compares nine MDPForge solvers on 126 discounted models. The runtime profile uses the median when all three repeats finish successfully. Validation outcomes are recorded separately. See the [trial CSV](https://github.com/OrsoF/mdpforge/blob/main/artifacts/benchmark/bench_2026-11-27_11-44-47_465801.csv), the [experiment manifest](https://github.com/OrsoF/mdpforge/blob/main/artifacts/benchmark/bench_2026-11-27_11-44-47_465801.experiment.json) and the [visual gallery](https://github.com/OrsoF/mdpforge/blob/main/notebooks/visualize_results.ipynb) to reproduce the plot.
 
 ## Models and solvers
 
@@ -55,8 +62,18 @@ Use `list_models()` and `list_solvers()` to browse the discounted catalogues. `B
 
 From a checkout, install notebook dependencies with `python -m pip install -e ".[notebooks]"`, then start `python -m jupyterlab`.
 
+### Demo notebooks
+
 - [Compare VI, PI and MPI](https://github.com/OrsoF/mdpforge/blob/main/notebooks/compare_vi_pi_mpi.ipynb) on three small models and reopen the saved results.
-- [Benchmark external solver libraries](https://github.com/OrsoF/mdpforge/blob/main/notebooks/benchmark_industrial_solvers.ipynb) or [measure how runtime changes with model size](https://github.com/OrsoF/mdpforge/blob/main/notebooks/benchmark_scaling.ipynb).
+- [Measure how runtime changes with model size](https://github.com/OrsoF/mdpforge/blob/main/notebooks/benchmark_scaling.ipynb) using `ScalingBenchmark`.
+- [Visualize saved benchmark results](https://github.com/OrsoF/mdpforge/blob/main/notebooks/visualize_results.ipynb) with performance profiles and other plots.
+
+### Research notebooks
+
+- [Benchmark external solver libraries](https://github.com/OrsoF/mdpforge/blob/main/notebooks/benchmark_industrial_solvers.ipynb) across backends and model sizes.
+
+### API documentation
+
 - [Benchmark API](https://github.com/OrsoF/mdpforge/blob/main/src/mdpforge/core/benchmark.py) · [Results API](https://github.com/OrsoF/mdpforge/blob/main/src/mdpforge/core/benchmark_result.py) · [Scaling API](https://github.com/OrsoF/mdpforge/blob/main/src/mdpforge/core/scaling_benchmark.py)
 
 ## Citation

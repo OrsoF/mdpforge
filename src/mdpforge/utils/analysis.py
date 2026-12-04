@@ -3,7 +3,6 @@
 from base64 import b64encode
 from collections import Counter
 from html import escape
-from inspect import getdoc, getmembers
 from io import BytesIO
 
 import numpy as np
@@ -37,7 +36,7 @@ class _DashboardHTML(str):
 
 
 def _dashboard_plots(result, *, reference):
-    """Draw the existing plots in equal slots and embed the combined figure."""
+    """Arrange the existing plots and embed the combined figure."""
     import matplotlib.pyplot as plt
 
     execution_panels = 1 + any("validation_status" in row for row in result.rows)
@@ -45,38 +44,45 @@ def _dashboard_plots(result, *, reference):
         (result.plot_speedup, {"solver": reference}, 1),
         (result.plot_performance_profile, {}, 1),
         (result.plot_average_rank, {}, 1),
-        (result.plot_pairwise_wins, {}, 1),
         (result.plot_elo, {}, 1),
-        (result.plot_runtime_distribution, {}, 1),
         (result.plot_status, {}, execution_panels),
+        (result.plot_runtime_distribution, {}, 1),
+    ]
+    matrix_plots = [
+        (result.plot_pairwise_wins, {}, 1),
         (result.plot_heat, {"reference": reference}, 1),
     ]
     notes = []
     study = (result.experiment or {}).get("study") or {}
     if study.get("type") == "scaling":
         plots.append((result.plot_scaling, {"reference": reference}, 1))
-    else:
-        notes.append("Scaling requires results from a ScalingBenchmark.")
 
     n_panels = sum(panels for _, _, panels in plots)
-    n_rows = (n_panels + 1) // 2
+    matrix_row = (n_panels + 1) // 2
+    n_rows = matrix_row + len(matrix_plots)
     with plt.ioff():
-        fig = plt.figure(figsize=(20, 5.6 * n_rows), layout="constrained")
+        fig = plt.figure(figsize=(14, 5.6 * n_rows), layout="constrained")
         try:
-            # Every panel has the same data area and a separate colorbar slot.
-            grid = fig.add_gridspec(n_rows, 4, width_ratios=(1, 0.045, 1, 0.045))
+            grid = fig.add_gridspec(n_rows, 1)
+            plot_rows = [grid[row].subgridspec(1, 2) for row in range(matrix_row)]
             panel = 0
-            for plot, options, panels in plots:
-                axes = []
-                for index in range(panel, panel + panels):
-                    row, column = divmod(index, 2)
-                    axes.append(fig.add_subplot(grid[row, 2 * column]))
-                panel += panels
-                ax = axes if plot == result.plot_status else axes[0]
+            for plot, options, panels in (*plots, *matrix_plots):
                 cax = None
                 if plot in (result.plot_heat, result.plot_pairwise_wins):
-                    cax = fig.add_subplot(grid[row, 2 * column + 1])
+                    matrix_grid = grid[matrix_row].subgridspec(
+                        1, 2, width_ratios=(1, 0.045)
+                    )
+                    axes = [fig.add_subplot(matrix_grid[0])]
+                    cax = fig.add_subplot(matrix_grid[1])
                     options["cax"] = cax
+                    matrix_row += 1
+                else:
+                    axes = []
+                    for index in range(panel, panel + panels):
+                        row, column = divmod(index, 2)
+                        axes.append(fig.add_subplot(plot_rows[row][column]))
+                    panel += panels
+                ax = axes if plot == result.plot_status else axes[0]
                 try:
                     plot(**options, ax=ax, show=False)
                 except (ValueError, RuntimeError) as error:
@@ -86,17 +92,23 @@ def _dashboard_plots(result, *, reference):
                         fig.delaxes(cax)
                     notes.append(f"{plot.__name__}: {error}")
                 else:
+                    if plot == result.plot_performance_profile:
+                        axes[0].set_title("Performance profile", loc="left")
                     if plot in (
+                        result.plot_speedup,
                         result.plot_performance_profile,
                         result.plot_runtime_distribution,
+                        result.plot_status,
                     ):
-                        axes[0].legend(
-                            loc="upper center",
-                            bbox_to_anchor=(0.5, -0.17),
-                            ncols=2,
-                            frameon=False,
-                            fontsize=9,
-                        )
+                        for axis in axes:
+                            if axis.get_legend() is not None:
+                                axis.legend(
+                                    loc="upper center",
+                                    bbox_to_anchor=(0.5, -0.17),
+                                    ncols=2,
+                                    frameon=False,
+                                    fontsize=9,
+                                )
             with BytesIO() as buffer:
                 fig.savefig(buffer, format="png", dpi=110)
                 source = b64encode(buffer.getvalue()).decode("ascii")
@@ -113,16 +125,9 @@ def _dashboard_plots(result, *, reference):
 
 
 def _result_dashboard(result, *, reference):
-    """Render the available methods, results, and figures as tables."""
+    """Render solver comparisons and plots as HTML."""
     import pandas as pd
 
-    methods = [
-        (f"{name}()", (getdoc(method) or "").partition("\n")[0])
-        for name, method in getmembers(type(result), predicate=callable)
-        if not name.startswith("_")
-    ]
-    methods.append(("holm_adjust()", getdoc(holm_adjust).partition("\n")[0]))
-    inventory = pd.DataFrame(methods, columns=["Method", "Description"])
     sections = ["<h2>Benchmark dashboard</h2>"]
     if result.rows:
         reference = result.rows[0]["solver"] if reference is None else reference
@@ -179,9 +184,6 @@ def _result_dashboard(result, *, reference):
     else:
         sections.append("<p>No benchmark trials to summarize.</p>")
 
-    sections.extend(
-        ["<h3>Method inventory</h3>", inventory.to_html(index=False, border=0)]
-    )
     return _DashboardHTML("".join(sections))
 
 

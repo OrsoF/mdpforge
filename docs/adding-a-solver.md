@@ -28,8 +28,8 @@ For discounted VI, set `solver_type = "vi"`. Check `list_solvers()` in the selec
 
 - Add the solver's method, stopping rule and reference to the [solver catalogue](solvers.md). Document adaptations, initialization and option domains. Reproduce random behavior after resetting NumPy/Python seeds, including private RNGs.
 - Use public backend APIs and propagate errors. Preserve reward scales, discount conventions, stopping rules and the VI reference cache.
-- `Benchmark.run(validate=True)` checks results after timing. Execution and validation statuses are separate; `success` alone does not certify accuracy.
-- Discounted residual validation bounds value error by `||T(V) - V||∞ / (1 - discount)`. Total certification covers absorbing acyclic models; average certification is unavailable. Declare the appropriate `validation_method` in `SolveResult`.
+- `Benchmark.run()` checks successful results after timing by default. Set `validate=False` to skip checks. Read execution and validation statuses separately.
+- Discounted residual validation bounds value error by `||T(V) - V||∞ / (1 - discount)`. Total certification covers absorbing acyclic models. Average reward checks a Bellman residual and leaves the error bound unavailable. Declare the appropriate `validation_method` in `SolveResult`.
 
 Keep option names consistent with existing constructors: `initial_value`, `initial_policy`, `refinement`, positive integer budgets `max_iterations`, `max_evaluation_iterations`, `max_projected_iterations`, `max_fallback_iterations`, and batch counts `bellman_iterations`/`aggregation_iterations`. Preserve backend defaults and registered profiles; avoid historical aliases. Constructors do not expose `verbose`; benchmark output uses `Benchmark.run(verbose=...)`.
 

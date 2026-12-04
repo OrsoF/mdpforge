@@ -70,7 +70,7 @@ class Model(JANIModel):
         objective: str | None = None,
         variant: str | None = None,
         constants: dict | None = None,
-        state_limit: int | None = 1_000_000,
+        state_limit: int | None = 10_000_000,
     ):
         """objective: None or OBJECTIVES; variant: None or VARIANTS; selects source rules.
         constants: None or source constant overrides; state_limit: positive int or None.

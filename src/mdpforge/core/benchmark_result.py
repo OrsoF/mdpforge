@@ -158,7 +158,7 @@ class BenchmarkResult:
         )
 
     def dashboard(self, *, reference: str | None = None):
-        """Return an HTML dashboard with solver comparisons, plots, and method inventory.
+        """Return an HTML dashboard with solver comparisons and plots.
 
         reference: registered solver ID; None uses the first solver in the rows.
         Holm is applied separately across opponents for each statistical test.

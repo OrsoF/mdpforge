@@ -1,6 +1,6 @@
 # Visualization roadmap
 
-The [README](../README.md) introduces model and solver registration. The [visual gallery](../notebooks/visualize_results.ipynb) explains paired speedups, performance profiles, trial outcomes and runtime/error-bound plots using saved CSVs.
+The [README](../README.md) introduces model and solver registration. The [visual gallery](../notebooks/visualize_results.ipynb) loads saved runs from `artifacts/benchmark/` and shows paired speedups, performance profiles, execution outcomes and runtime versus certified error bounds.
 
 ## README additions
 
@@ -22,6 +22,6 @@ Keep a CSV and matching experiment manifest for each setting, including validati
 
 ## Interpreting saved results
 
-The small README sample illustrates model-dependent rankings. The broad backend export dates from 2026-10-09 with MDPSolver 0.10.1; its VISOR failures are historical. Regenerate it before drawing conclusions about current performance.
+The November 27, 2026 export used in the README compares nine MDPForge solvers on 126 discounted models. The gallery uses a three-model selection from a separate November 23 Marmote run for paired speedups and error bounds. Each export has its own trial settings and manifest.
 
-Runtime comparisons require every expected repeat to succeed. Performance profiles retain all models in their denominator and use the fastest eligible median across the selected solvers; changing that set changes the baseline. A certified error bound is not the measured value or policy error. Current benchmarks certify results only with `validate=True`; keep validation status separate from execution success.
+Runtime comparisons require every expected repeat to finish successfully. Performance profiles retain all models in their denominator and use the fastest eligible median across the selected solvers. Changing that set changes the baseline. Benchmarks check successful results by default with `validate=True`. Read validation outcomes separately and interpret a certified bound as an upper limit on error.

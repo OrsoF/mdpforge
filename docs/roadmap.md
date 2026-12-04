@@ -8,7 +8,7 @@ Work through priorities 1, 2 and 3 in order. Complete priority 4 before the broa
 - [ ] Verify certification runs after solver timing, in the parent process and outside the solver timeout. Do not add reference solves or repeat solver execution.
 - [ ] Verify certification failure preserves solver execution status and runtime. Check separate validation status, errors and runtime, with unavailable residuals and error bounds kept as `NaN`.
 - [ ] Verify validation diagnostics survive CSV export and reload, and the experiment manifest records validation mode.
-- [ ] Cover the total-reward certificate's restriction to absorbing acyclic models and rejection of validation for average reward.
+- [ ] Cover the total-reward certificate's restriction to absorbing acyclic models and the average-reward residual diagnostic, which leaves the error bound unavailable.
 
 Completion: tests protect the separation between solver execution, measured runtime and certified quality, including cases where quality is unchecked.
 
