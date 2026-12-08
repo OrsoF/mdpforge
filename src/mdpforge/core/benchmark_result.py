@@ -270,7 +270,7 @@ class BenchmarkResult:
     ):
         """Plot scaling of median runtime or paired geometric speedup.
 
-        x: "state_dim" or "nnz" (median transition nonzeros across instances).
+        x: "state_dim", "action_dim" (median actions) or "nnz" (median nonzeros).
         metric: "runtime" (seconds) or "speedup" (reference / solver).
         reference: solver ID; None uses the first solver in the results.
         ax: Matplotlib axes, or None to create a figure.

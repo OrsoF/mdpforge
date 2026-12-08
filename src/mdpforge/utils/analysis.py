@@ -307,8 +307,14 @@ def _scaling_statistics(rows, experiment, *, reference=None):
             raise ValueError(f"Unexpected state dimension {size} for {model!r}")
         if model in selected_models:
             metadata = model_metadata.get(model, {})
-            if metadata.get("state_dim") != size or "nnz" not in metadata:
-                raise ValueError(f"Missing dimension or nnz metadata for {model!r}")
+            if (
+                metadata.get("state_dim") != size
+                or "action_dim" not in metadata
+                or "nnz" not in metadata
+            ):
+                raise ValueError(
+                    f"Missing state_dim, action_dim or nnz metadata for {model!r}"
+                )
         requested = entry.get("requested_state_dim", size)
         if requested not in by_request:
             raise ValueError(f"Unexpected requested state dimension {requested}")
@@ -327,6 +333,7 @@ def _scaling_statistics(rows, experiment, *, reference=None):
         names = [name for name in by_size[size] if name in selected_models]
         if not names:
             continue
+        action_dims = [model_metadata[name]["action_dim"] for name in names]
         nnz = [model_metadata[name]["nnz"] for name in names]
         for solver in solvers:
             times = np.array([runtime(name, solver) for name in names], dtype=float)
@@ -339,6 +346,7 @@ def _scaling_statistics(rows, experiment, *, reference=None):
             records.append(
                 {
                     "state_dim": size,
+                    "action_dim": float(np.median(action_dims)),
                     "nnz": float(np.median(nnz)),
                     "solver": solver,
                     "n_instances": len(names),
@@ -1152,14 +1160,14 @@ def plot_scaling(
 ):
     """Plot median instance runtimes or paired speedups for one size sweep.
 
-    x: "state_dim" or "nnz" (median nonzero transition entries).
+    x: "state_dim", "action_dim" (median actions) or "nnz" (median nonzeros).
     metric: "runtime" (seconds) or "speedup" (geometric reference/solver).
     reference: solver ID; None uses the first solver in the measurements.
     ax: Matplotlib axes, or None to create a figure.
     show: True displays the figure; False returns (figure, axes) without showing.
     """
-    if x not in {"state_dim", "nnz"}:
-        raise ValueError("x must be 'state_dim' or 'nnz'")
+    if x not in {"state_dim", "action_dim", "nnz"}:
+        raise ValueError("x must be 'state_dim', 'action_dim' or 'nnz'")
     if metric not in {"runtime", "speedup"}:
         raise ValueError("metric must be 'runtime' or 'speedup'")
     stats = _scaling_statistics(results, experiment, reference=reference)
@@ -1216,7 +1224,13 @@ def plot_scaling(
 
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_xlabel("States" if x == "state_dim" else "Transition nonzeros (nnz)")
+    ax.set_xlabel(
+        {
+            "state_dim": "States",
+            "action_dim": "Actions",
+            "nnz": "Transition nonzeros (nnz)",
+        }[x]
+    )
     if metric == "runtime":
         ax.set_ylabel("Median runtime per completed instance (s)")
     else:
