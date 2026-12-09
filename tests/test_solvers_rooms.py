@@ -4,7 +4,7 @@ from importlib import import_module
 
 import pytest
 
-from mdpforge.core.validation import validate_result
+from mdpforge.core.validation import validate_discounted_result
 from mdpforge.models.discounted.rooms import Model as Rooms
 from mdpforge.solvers import discounted
 from tests._contracts import run_solver_preserving_input
@@ -28,4 +28,6 @@ def test_all_solvers_validate_rooms_small(solver_name, rooms_small, request, tmp
         return
     solver_class = import_module(f"{discounted.__name__}.{solver_name}").Solver
     result = run_solver_preserving_input(solver_class, rooms_small, DISCOUNT, PRECISION)
-    validate_result(rooms_small, result, discount=DISCOUNT, precision=PRECISION)
+    validate_discounted_result(
+        rooms_small, result, discount=DISCOUNT, precision=PRECISION
+    )

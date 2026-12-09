@@ -168,16 +168,18 @@ Use `Benchmark()` with `0 < discount < 1`. Average-reward benchmarks use the sam
 
 ## Total-reward recipes
 
-Use `Benchmark(criterion="total")` with the 32 recipes below. `mdpforge.models.total.list_models()` reads module metadata and discovers 41 entries, including nine [discounted-only recipes](#topology-and-planning-adaptations) that a total benchmark rejects. `available=True` filters the metadata flag. It does not check which reward criteria the model supports.
+Use `Benchmark(criterion="total")` with the 36 recipes below. `mdpforge.models.total.list_models()` reads module metadata and discovers 45 entries, including nine [discounted-only recipes](#topology-and-planning-adaptations) that a total benchmark rejects. `available=True` filters the metadata flag. It does not check which reward criteria the model supports.
 
-In goal-based recipes, an action at a nonterminal state earns 1 if it has any chance of entering a success goal. It can earn that reward again if it misses and retries. Terminal states earn 0. `progress_chain` uses negative step rewards. The [total-reward certificate](solvers.md#precision-stopping-and-validation) covers absorbing models with acyclic nonterminal transitions.
+In legacy goal-based adaptations, an action at a nonterminal state earns 1 if it has any chance of entering a success goal. It can earn that reward again if it misses and retries. Terminal states earn 0. `progress_chain` and the four new recipes below use their own undiscounted objectives. The [total-reward certificate](solvers.md#precision-stopping-and-validation) covers absorbing models with acyclic nonterminal transitions.
 
 ### Abstract (total)
 
-| Model | Success goal and adaptation | Source or discounted structure | Presets |
+| Model | Objective and structure | Source or discounted structure | Presets |
 | --- | --- | --- | --- |
+| [`block_ssp`](../src/mdpforge/models/total/block_ssp.py) | Minimize cumulative step cost across sequential cyclic blocks; two exit actions, with optional dense within-block transitions. | Original MDPForge model. | T/S/M/L |
 | [`progress_chain`](../src/mdpforge/models/total/progress_chain.py) | Original model: line position, advance by one/two; -1 per nonterminal action, 0 at the absorbing end; every policy finishes in at most S-1 steps. | Original MDPForge model; no external reference. | T/S/M/L |
 | [`random_walk`](../src/mdpforge/models/total/random_walk.py) | Right boundary is success; left boundary remains absorbing failure; goal-access reward replaces signed entry rewards. | [`random_walk`](../src/mdpforge/models/discounted/random_walk.py) | T/S/M/L |
+| [`retry_reachability`](../src/mdpforge/models/total/retry_reachability.py) | Maximize success probability through sequential stages; try can advance, fail or retry, while wait can loop forever without reward. | Original MDPForge model. | T/S/M/L |
 
 ### Navigation and control (total)
 
@@ -215,8 +217,10 @@ In goal-based recipes, an action at a nonterminal state earns 1 if it has any ch
 
 ### Asset management (total)
 
-| Model | Success goal and adaptation | Source or discounted structure | Presets |
+| Model | Objective and structure | Source or discounted structure | Presets |
 | --- | --- | --- | --- |
+| [`seasonal_inventory`](../src/mdpforge/models/total/seasonal_inventory.py) | Maximize cumulative selling-season profit; time-layered stock and ordering decisions, stochastic demand and lost sales. | Puterman (1994), [*Markov Decision Processes*, ch. 4](https://doi.org/10.1002/9780470316887.ch4), for the finite-horizon framework; independently parameterized instance. | T/S/M/L |
+| [`secretary`](../src/mdpforge/models/total/secretary.py) | Maximize the probability of selecting the best candidate; finite-horizon optimal stopping from relative ranks. | Ferguson (1989), [*Who Solved the Secretary Problem?*](https://doi.org/10.1214/ss/1177012493), *Statistical Science* 4(3):282–289. | T/S/M/L |
 | [`sysadmin`](../src/mdpforge/models/total/sysadmin.py) | All-up machine state becomes absorbing instead of allowing further failures. | [`sysadmin`](../src/mdpforge/models/discounted/sysadmin.py) | T/S/M/L |
 
 ### Games and puzzles (total)
@@ -228,6 +232,17 @@ In goal-based recipes, an action at a nonterminal state earns 1 if it has any ch
 | [`hexagonal_grid_soccer`](../src/mdpforge/models/total/hexagonal_grid_soccer.py) | Right-goal ball configurations are absorbing successes; defender dynamics retained. | [`hexagonal_grid_soccer`](../src/mdpforge/models/discounted/hexagonal_grid_soccer.py) | T/S/M/L |
 | [`pacman`](../src/mdpforge/models/total/pacman.py) | Both pellets collected is success; capture remains absorbing failure; goal-access reward is not a win probability. | [`pacman`](../src/mdpforge/models/discounted/pacman.py) | T/S/M/L |
 | [`peg_solitaire`](../src/mdpforge/models/total/peg_solitaire.py) | Designated single-peg goal; reward moves from the goal state to actions entering it. | [`peg_solitaire`](../src/mdpforge/models/discounted/peg_solitaire.py) | T/S/M/L |
+
+### Reference values for the new total-reward recipes
+
+All four models have finite expected total reward under every policy. `secretary` and `seasonal_inventory` have acyclic nonterminal transitions; `block_ssp` and `retry_reachability` have cycles. The current benchmark certificate applies to the first two in principle and rejects the cyclic pair. Individual solvers may have narrower assumptions.
+
+- `secretary`: For N candidates, the initial optimal value is the maximum of 1/N and `(k/N) * sum(1/j for j in range(k, N))` over thresholds k from 1 to N−1. Every policy terminates within N decisions.
+- `seasonal_inventory`: With capacity C and requested state dimension S, the horizon is `floor((S - 1)/(C + 1))`. Every action reduces the remaining horizon by one. Per-period profit is bounded, so the total reward is integrable; this instance does not reproduce a published numerical experiment.
+- `block_ssp`: With exit probability p, `q = min(4*p, 1)` and b blocks remaining, the optimal value is `-b * min(1/p, 2/q)`. Every policy exits each block in expected time at most `1/p`. Each block forms one nonterminal strongly connected component. `dense` changes transition support but not the optimal value; this construction favors value aggregation and is not representative of all cyclic shortest-path models.
+- `retry_reachability`: With advance probability p, failure probability q and l stages remaining, the optimal value is `(p/(p+q))**l`. Always trying attains it; always waiting is an improper policy with zero reward. The realized first-hit reward lies in [0, 1]. Adding the same positive constant to the optimal value at every nonterminal state gives another Bellman fixed point, with terminal values still zero, so a zero Bellman residual alone does not certify value accuracy.
+
+The T/S/M/L dimensions for these four recipes are uncalibrated. Their stochastic transitions are explicit probabilities, so generation needs no random seed.
 
 ## Browse from Python
 

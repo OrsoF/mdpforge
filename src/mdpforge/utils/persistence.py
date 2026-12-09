@@ -109,9 +109,7 @@ def model_cache_path(model):
 
 
 def load_model(model, *, strict=False):
-    """Load and validate named matrices before updating the model."""
-    from mdpforge.core.validation import validate_model
-
+    """Load named matrices from the cache before updating the model."""
     path = model_cache_path(model)
     if not path.exists():
         return False
@@ -141,7 +139,6 @@ def load_model(model, *, strict=False):
             transition_matrix=matrices,
             reward_matrix=rewards,
         )
-        validate_model(candidate)
     except (
         OSError,
         ValueError,

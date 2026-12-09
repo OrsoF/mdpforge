@@ -7,7 +7,7 @@ from mdpforge.utils.topology_graphs import TopologyMDP
 TEST_PARAMETERS = {"state_dim": 16, "action_dim": 3, "attachment_count": 2, "seed": 2}
 METADATA = {
     "category": "abstract",
-    "description": "Discounted goal-reaching MDP on a preferential-attachment graph with hubs.",
+    "description": "Total-reward goal-reaching MDP on a preferential-attachment graph with hubs.",
     "reference": "Barabasi and Albert (1999), Science 286:509-512; graph-to-MDP adaptation, this implementation.",
     "sizes": {
         "tiny": {"requested_state_dim": 16, "parameters": {"attachment_count": 2}},
@@ -19,6 +19,8 @@ METADATA = {
 
 
 class Model(TopologyMDP):
+    supported_criteria = frozenset({"total"})
+
     def __init__(
         self,
         state_dim: int = 100,
@@ -39,7 +41,7 @@ class Model(TopologyMDP):
             state_dim,
             action_dim,
             seed=seed,
-            slug="barabasialbert",
+            slug="barabasialbert_total",
             parameters=(attachment_count,),
             goal_fraction=goal_fraction,
         )

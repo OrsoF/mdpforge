@@ -7,7 +7,7 @@ from mdpforge.utils.topology_graphs import TopologyMDP
 TEST_PARAMETERS = {"state_dim": 24, "action_dim": 3, "layers": 4, "seed": 3}
 METADATA = {
     "category": "abstract",
-    "description": "Layered MDP with connected recurrent blocks and directed dependencies between layers.",
+    "description": "Total-reward layered MDP with connected recurrent blocks and directed dependencies between layers.",
     "reference": "Dai, Mausam, Weld and Goldsmith (2011), Topological Value Iteration Algorithms, JAIR 42.",
     "sizes": {
         "tiny": {"requested_state_dim": 24, "parameters": {"layers": 4}},
@@ -19,6 +19,8 @@ METADATA = {
 
 
 class Model(TopologyMDP):
+    supported_criteria = frozenset({"total"})
+
     def __init__(
         self,
         state_dim: int = 120,
@@ -38,7 +40,7 @@ class Model(TopologyMDP):
             state_dim,
             action_dim,
             seed=seed,
-            slug="layered",
+            slug="layered_total",
             parameters=(layers,),
             goal_fraction=1 / state_dim,
         )

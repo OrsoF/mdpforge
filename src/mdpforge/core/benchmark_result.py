@@ -239,7 +239,7 @@ class BenchmarkResult:
         """Test paired log-speedups against a fixed solver using two-sided Wilcoxon.
 
         reference: registered solver ID whose median runtime is the denominator.
-        require_validation: True requires every repeat to pass its certificate.
+        require_validation: True requires every repeat to pass its validation check.
         Equal runtimes are excluded from the test. Raw p-values are NaN without
         any nonzero difference.
         """
@@ -309,7 +309,7 @@ class BenchmarkResult:
         """Plot paired model speedups and their geometric mean for each competitor.
 
         solver: registered solver ID whose median runtime is the denominator.
-        require_validation: True requires every repeat to pass its certificate.
+        require_validation: True requires every repeat to pass its validation check.
         ax: Matplotlib axes, or None to create a figure.
         show: True displays the figure; False only returns (figure, axes).
         """

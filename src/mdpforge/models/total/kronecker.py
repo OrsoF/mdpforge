@@ -9,6 +9,8 @@ from mdpforge.utils.topology_graphs import TopologyMDP
 TEST_PARAMETERS = {"state_dim": 16, "action_dim": 3, "out_degree": 4, "seed": 2}
 METADATA = {
     "category": "abstract",
+    "available": False,
+    "reason": "Sampled directed edges do not guarantee a path from every state to a goal.",
     "description": "Discounted graph MDP with sparse samples from a Kronecker-product kernel (powers of two only).",
     "reference": "Leskovec et al. (2010), Kronecker Graphs, JMLR 11; sampled row-kernel adaptation, this implementation.",
     "sizes": {

@@ -118,7 +118,7 @@ Use `Benchmark()` or `Benchmark(criterion="discounted")`, with `0 < discount < 1
 
 Use `Benchmark(criterion="total")` and the [total-reward model catalogue](models.md#total-reward-recipes). Constructors take `(model, ...)`, without a discount. These methods require a finite-return problem under their respective assumptions; setting γ to 1 in a discounted problem does not establish those assumptions. Local total-reward formulations use declared `terminal_states`, with absorbing zero-reward terminals. A small undiscounted residual alone is not a general bound on value error.
 
-The stochastic shortest-path (SSP) entries below require strictly negative rewards outside the terminals and a policy that reaches a terminal from every state. They use a policy value and an upper value bound to check the solution gap internally, including on cyclic models. The separate benchmark certificate still requires acyclic nonterminal transitions.
+The stochastic shortest-path (SSP) entries below require strictly negative rewards outside the terminals and a policy that reaches a terminal from every state. They use a policy value and an upper value bound to check the solution gap internally, including on cyclic models. `block_ssp` meets these model conditions; `retry_reachability` has a zero-reward wait action and does not. The separate benchmark certificate still requires acyclic nonterminal transitions.
 
 ### Value iteration (`vi`)
 
@@ -199,7 +199,7 @@ An identical ε does not imply an identical stopping test. Full residuals, resid
 
 For discounted reward, the classical value-error bound is `max(abs(T(V) - V)) / (1 - discount)`. Post-run methods additionally support span-and-offset checks, returned-policy checks and lower/upper value intervals. `mdpforge_envvi` selects `residual` validation by default and `bounds` when its `stop_criterion="envelope"` option is used. The [validation implementation](../src/mdpforge/core/validation.py) defines these checks; `validation_method` names the requested check, not evidence that it ran or passed.
 
-For total reward, the current value-error certificate covers absorbing acyclic models, using declared zero-reward absorbing terminals; a cyclic finite-return model may lie outside that certificate even when a solver can handle it. For average reward, the current benchmark can check `max(abs(T(h) - h - gain))`, or the span of `T(h) - h` when no gain is returned, against `precision`. Passing this diagnostic does not certify relative value error; an unavailable error bound remains `NaN`.
+For total reward, the current value-error certificate covers absorbing acyclic models, using declared zero-reward absorbing terminals; a cyclic finite-return model may lie outside that certificate even when a solver can handle it. In `retry_reachability`, waiting allows multiple Bellman fixed points with zero residual and different nonterminal values, so a zero residual is not a value certificate. For average reward, the current benchmark can check `max(abs(T(h) - h - gain))`, or the span of `T(h) - h` when no gain is returned, against `precision`. Passing this diagnostic does not certify relative value error; an unavailable error bound remains `NaN`.
 
 `validate=True` is the default. Set `validate=False` to skip checks. Validation runs after solver timing, in the parent process and outside the trial timeout. `status="success"` means execution completed without an exception. Read `validation_status`, `validation_error`, `validation_runtime` and any available error bound separately.
 

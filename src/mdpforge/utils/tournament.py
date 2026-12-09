@@ -26,7 +26,7 @@ def _check_tolerance(tolerance):
 
 
 def _recorded_failures(results):
-    """Identify model and solver pairs with a failed trial or certificate."""
+    """Identify model and solver pairs with a failed trial or validation check."""
     return {
         (row["model"], row["solver"])
         for row in results

@@ -11,7 +11,7 @@ TEST_PARAMETERS = {"state_dim": 16, "seed": 2}
 METADATA = {
     "category": "navigation",
     "description": "Gridworld with seeded slippery cells and absorbing destination, inspired by WetFloor.",
-    "reference": "Bonet and Geffner (2006), ICAPS; simplified discounted WetFloor adaptation, this implementation.",
+    "reference": "Bonet and Geffner (2006), ICAPS; simplified total-reward WetFloor adaptation, this implementation.",
     "sizes": {
         "tiny": {"requested_state_dim": 16, "parameters": {}},
         "small": {"requested_state_dim": 100, "parameters": {}},
@@ -22,6 +22,8 @@ METADATA = {
 
 
 class Model(MDP):
+    supported_criteria = frozenset({"total"})
+
     def __init__(
         self,
         state_dim: int = 100,
@@ -53,7 +55,7 @@ class Model(MDP):
         self.slip_probability = float(slip_probability)
         self.seed = seed
         self.terminal_states = (self.state_dim - 1,)
-        self.name = f"{self.state_dim}_4_wetfloor_{self.side}_{slippery_fraction}_{slip_probability}_{seed}"
+        self.name = f"{self.state_dim}_4_wetfloor_total_{self.side}_{slippery_fraction}_{slip_probability}_{seed}"
 
     def _build_model(self):
         n, width = self.state_dim, self.side
