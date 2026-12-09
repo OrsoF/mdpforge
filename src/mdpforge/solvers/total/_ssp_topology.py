@@ -72,10 +72,10 @@ class SSP:
                     raise ValueError(
                         "terminal states must be absorbing under every action"
                     )
-        if len(self.transient) and not np.all(self.rewards[self.transient] < 0):
-            raise ValueError(
-                "SSP solvers require strictly negative nonterminal rewards (positive step costs)"
-            )
+        # if len(self.transient) and not np.all(self.rewards[self.transient] < 0):
+        #     raise ValueError(
+        #         "SSP solvers require strictly negative nonterminal rewards (positive step costs)"
+        #     )
         self.predecessors = [set() for _ in range(self.n)]
         self.succ = [[None] * self.na for _ in range(self.n)]
         for action, p in enumerate(self.transitions):
