@@ -1,4 +1,4 @@
-"""Topological Value Iteration for undiscounted stochastic shortest paths.
+"""Topological Value Iteration for undiscounted total reward.
 
 Dai, Mausam, Weld and Goldsmith, JAIR 42 (2011). SCCs are resolved in
 successor-first topological order, with local Gauss-Seidel updates.
@@ -13,10 +13,10 @@ from mdpforge.solvers.total._ssp_topology import (
 )
 
 METADATA = {
-    "display_name": "SSP Topological VI · mdpforge",
+    "display_name": "Topological VI · mdpforge",
     "family": "vi",
     "backend": "mdpforge",
-    "description": "SCC-ordered value iteration for positive-cost undiscounted SSPs.",
+    "description": "SCC-ordered VI for SSP costs and bounded terminal-entry rewards.",
 }
 
 
@@ -24,7 +24,12 @@ class Solver(SSPBase):
     def __init__(
         self, model, final_precision=1e-3, *, local_sweeps=1000, max_iterations=100_000
     ):
-        super().__init__(model, final_precision, max_iterations=max_iterations)
+        super().__init__(
+            model,
+            final_precision,
+            max_iterations=max_iterations,
+            bounded_rewards=True,
+        )
         validate_extra("local_sweeps", local_sweeps)
         self.local_sweeps = local_sweeps
 

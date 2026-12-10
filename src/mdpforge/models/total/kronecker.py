@@ -9,9 +9,7 @@ from mdpforge.utils.topology_graphs import TopologyMDP
 TEST_PARAMETERS = {"state_dim": 16, "action_dim": 3, "out_degree": 4, "seed": 2}
 METADATA = {
     "category": "abstract",
-    "available": False,
-    "reason": "Sampled directed edges do not guarantee a path from every state to a goal.",
-    "description": "Discounted graph MDP with sparse samples from a Kronecker-product kernel (powers of two only).",
+    "description": "Total-reward Kronecker graph with unit reward for actions that can enter an absorbing goal.",
     "reference": "Leskovec et al. (2010), Kronecker Graphs, JMLR 11; sampled row-kernel adaptation, this implementation.",
     "sizes": {
         "tiny": {"requested_state_dim": 16, "parameters": {"out_degree": 4}},
@@ -23,6 +21,8 @@ METADATA = {
 
 
 class Model(TopologyMDP):
+    supported_criteria = frozenset({"total"})
+
     def __init__(
         self,
         state_dim: int = 128,
@@ -45,10 +45,19 @@ class Model(TopologyMDP):
             state_dim,
             action_dim,
             seed=seed,
-            slug="kronecker",
+            slug="kronecker_total",
             parameters=(out_degree,),
             goal_fraction=goal_fraction,
         )
+
+    def _build_model(self):
+        super()._build_model()
+        goals = list(self.terminal_states)
+        for action, transition in enumerate(self.transition_matrix):
+            self.reward_matrix[:, action] = (
+                np.asarray(transition[:, goals].sum(axis=1)).ravel() > 0
+            )
+        self.reward_matrix[goals, :] = 0.0
 
     def _adjacency(self, rng):
         # K = [[0.9, 0.5], [0.5, 0.1]]. Conditional on a source's

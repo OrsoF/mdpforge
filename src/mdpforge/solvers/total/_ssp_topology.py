@@ -1,4 +1,4 @@
-"""Shared primitives for stochastic-shortest-path solvers (undiscounted total reward).
+"""Shared primitives for topological total-reward solvers.
 
 A safe, intentionally restricted SSP class is supported:
 * rewards are negative of strictly positive costs at every nonterminal (s,a);
@@ -7,8 +7,9 @@ A safe, intentionally restricted SSP class is supported:
 
 These assumptions guarantee existence of a proper stationary policy and ensure
 that an improper policy earns -infinity (equivalently infinite expected cost).
-Bellman backups start from a valid *upper* bound (zero). Policy evaluation
-provides a *lower* bound, giving a certified absolute-error gap even at gamma=1.
+For nonnegative terminal-entry rewards, zero-reward dead regions instead form
+fixed zero-value boundaries. Both modes use policy values and valid upper
+bounds to certify an absolute-error gap at gamma=1.
 """
 
 from __future__ import annotations
@@ -25,7 +26,9 @@ from mdpforge.core.solve_result import SolveResult
 
 
 class SSP:
-    def __init__(self, model, precision: float, max_iterations: int):
+    def __init__(
+        self, model, precision: float, max_iterations: int, *, bounded_rewards=False
+    ):
         if not np.isfinite(precision) or precision <= 0:
             raise ValueError("final_precision must be finite and strictly positive")
         if type(max_iterations) is not int or max_iterations < 1:
@@ -55,9 +58,6 @@ class SSP:
                 np.asarray(p.sum(axis=1)).ravel(), 1.0, atol=1e-10, rtol=0
             ):
                 raise ValueError("each action needs a row-stochastic transition matrix")
-        self.transient = np.array(
-            [s for s in range(self.n) if s not in self.goals], dtype=int
-        )
         for g in self.goals:
             if not np.allclose(self.rewards[g], 0, atol=1e-12, rtol=0):
                 raise ValueError(
@@ -86,12 +86,51 @@ class SSP:
                 self.succ[s][action] = (successors, weights / weights.sum())
                 for t in successors:
                     self.predecessors[int(t)].add(s)
+        self.bounded_rewards = bounded_rewards and np.all(self.rewards >= 0)
+        upper_bound = 0.0
+        if self.bounded_rewards:
+            upper_bound = self._prepare_bounded_rewards()
+        self.transient = np.array(
+            [s for s in range(self.n) if s not in self.goals], dtype=int
+        )
         self.proper_policy = self._build_proper_policy()
         self.lower_policy = self.proper_policy.copy()
         self.lower = self.evaluate(self.lower_policy)
-        self.upper = np.zeros(self.n)
+        self.upper = np.full(self.n, upper_bound)
+        self.upper[list(self.goals)] = 0.0
         self.n_policy_evaluations = 1
         self.n_backups = 0
+
+    def _prepare_bounded_rewards(self):
+        """Use zero-value dead regions and bound rewards by terminal-entry chance."""
+        terminal = sorted(self.goals)
+        terminal_probability = np.column_stack(
+            [
+                np.asarray(transition[:, terminal].sum(axis=1)).ravel()
+                for transition in self.transitions
+            ]
+        )
+        positive = self.rewards > 0
+        if np.any(positive & (terminal_probability <= 0)):
+            raise ValueError(
+                "TVI and FTVI require positive rewards to have terminal-entry probability"
+            )
+        upper_bound = (
+            float(np.max(self.rewards[positive] / terminal_probability[positive]))
+            if np.any(positive)
+            else 0.0
+        )
+        if not np.isfinite(upper_bound):
+            raise ValueError("terminal-entry reward bound must be finite")
+
+        can_earn = set(np.flatnonzero(np.any(positive, axis=1)).tolist())
+        frontier = deque(can_earn)
+        while frontier:
+            previous = self.predecessors[frontier.popleft()] - can_earn
+            can_earn.update(previous)
+            frontier.extend(previous)
+        self.goals = frozenset(set(range(self.n)) - can_earn)
+        return upper_bound
 
     def _build_proper_policy(self):
         """Reverse BFS: each chosen action has a successor at smaller rank."""
@@ -259,6 +298,70 @@ class SSP:
         assert len(result) == count
         return result
 
+    def zero_reward_end_components(self, allowed=None, *, components=None):
+        """Find closed-action components whose internal actions earn zero."""
+        if components is None:
+            components = self.components_in_dependency_order(allowed)
+        pending = [set(component) for component in components if component]
+        result = []
+        while pending:
+            states = pending.pop()
+            while states:
+                staying = {
+                    s: [
+                        a
+                        for a in range(self.na)
+                        if (allowed is None or allowed[s, a])
+                        and all(int(t) in states for t in self.succ[s][a][0])
+                    ]
+                    for s in states
+                }
+                viable = {s for s, actions in staying.items() if actions}
+                if viable != states:
+                    states = viable
+                    continue
+                if len(states) == 1:
+                    result.append(frozenset(states))
+                    break
+                ordered = sorted(states)
+                position = {s: i for i, s in enumerate(ordered)}
+                rows, cols = [], []
+                for s in ordered:
+                    for a in staying[s]:
+                        for t in self.succ[s][a][0]:
+                            rows.append(position[s])
+                            cols.append(position[int(t)])
+                graph = csr_matrix(
+                    (np.ones(len(rows)), (rows, cols)),
+                    shape=(len(ordered), len(ordered)),
+                )
+                count, group = connected_components(
+                    graph, directed=True, connection="strong"
+                )
+                if count == 1:
+                    result.append(frozenset(states))
+                else:
+                    parts = [set() for _ in range(count)]
+                    for s, label in zip(ordered, group):
+                        parts[int(label)].add(s)
+                    pending.extend(parts)
+                break
+        return result
+
+    def deflate_upper(self, upper, components, allowed=None):
+        """Tighten bounds on zero-reward components using their exit actions."""
+        q = self.q(upper)
+        for states in components:
+            exit_value = 0.0
+            for s in states:
+                for a in range(self.na):
+                    if allowed is not None and not allowed[s, a]:
+                        continue
+                    if any(int(t) not in states for t in self.succ[s][a][0]):
+                        exit_value = max(exit_value, float(q[s, a]))
+            for s in states:
+                upper[s] = min(upper[s], exit_value)
+
 
 def validate_extra(name, value, minimum=1):
     if type(value) is not int or value < minimum:
@@ -268,12 +371,21 @@ def validate_extra(name, value, minimum=1):
 class SSPBase:
     """MDPForge `total` solver interface: Solver(model, final_precision, ...)."""
 
-    def __init__(self, model, final_precision=1e-3, *, max_iterations=100_000):
+    def __init__(
+        self,
+        model,
+        final_precision=1e-3,
+        *,
+        max_iterations=100_000,
+        bounded_rewards=False,
+    ):
         self.model = model
         self.final_precision = final_precision
         self.max_iterations = max_iterations
         self.name = self.__class__.__module__.rsplit(".", 1)[-1]
-        self.problem = SSP(model, final_precision, max_iterations)
+        self.problem = SSP(
+            model, final_precision, max_iterations, bounded_rewards=bounded_rewards
+        )
         self.n_backups = 0
         self.n_policy_evaluations = 0
 
@@ -288,6 +400,11 @@ def solve_topologically(
 ):
     """TVI sweep: solve each SCC in reverse dependency order; certify globally."""
     components = problem.components_in_dependency_order(allowed)
+    end_components = (
+        problem.zero_reward_end_components(allowed, components=components)
+        if problem.bounded_rewards
+        else ()
+    )
     steps = 0
     for iteration in range(1, max_iterations + 1):
         for component in components:
@@ -304,6 +421,8 @@ def solve_topologically(
                     problem.n_backups += 1
                 if delta <= problem.precision * 0.1:
                     break
+        if end_components:
+            problem.deflate_upper(upper, end_components, allowed)
         steps += 1
         if steps % certify_every == 0:
             result = problem.certify(upper, iterations=steps)

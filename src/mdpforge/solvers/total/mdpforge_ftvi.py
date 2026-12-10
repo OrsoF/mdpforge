@@ -1,4 +1,4 @@
-"""Focused Topological Value Iteration for positive-cost SSPs.
+"""Focused Topological Value Iteration for undiscounted total reward.
 
 Certified action elimination: if r(s,a)+P_a U < L(s), action a is strictly
 suboptimal for an undiscounted maximum-reward SSP (U upper, L lower bound).
@@ -17,10 +17,10 @@ from mdpforge.solvers.total._ssp_topology import (
 )
 
 METADATA = {
-    "display_name": "SSP Focused TVI · mdpforge",
+    "display_name": "Focused TVI · mdpforge",
     "family": "vi",
     "backend": "mdpforge",
-    "description": "Safe bound-based action pruning followed by SCC-ordered SSP VI.",
+    "description": "Bound-based action pruning and SCC-ordered VI for SSP and terminal-entry rewards.",
 }
 
 
@@ -34,7 +34,12 @@ class Solver(SSPBase):
         local_sweeps=1000,
         max_iterations=100_000,
     ):
-        super().__init__(model, final_precision, max_iterations=max_iterations)
+        super().__init__(
+            model,
+            final_precision,
+            max_iterations=max_iterations,
+            bounded_rewards=True,
+        )
         validate_extra("search_sweeps", search_sweeps, minimum=0)
         validate_extra("local_sweeps", local_sweeps)
         self.search_sweeps = search_sweeps

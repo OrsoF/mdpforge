@@ -27,12 +27,12 @@ class Solver:
         self,
         model,
         final_precision=1e-3,
-        bellman_iterations=25,
-        max_projected_iter=10,
         *,
+        bellman_iterations=100,
+        max_projected_iter=10,
+        switch_to_vi_ratio=0.5,
         max_agg_iter=100_000,
         max_eval_iter=100_000,
-        switch_to_vi_ratio=0.9,
     ):
         """Configure undiscounted Q-value aggregation.
 
