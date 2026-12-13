@@ -4,6 +4,7 @@ import random
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import replace
+from datetime import timedelta
 from time import perf_counter
 
 import numpy as np
@@ -109,6 +110,7 @@ class Benchmark:
             lines.append("  No solvers registered.")
 
         print("\n".join(lines))
+        print()
 
     def reset(self, *, models=True, solvers=True):
         """Reset registrations; previously returned BenchmarkResult objects are kept.
@@ -612,8 +614,8 @@ class Benchmark:
         without a gain, against precision; ``residual`` records this diagnostic
         without certifying relative value error.
 
-        ``verbose``: 0 (False) is silent, 1 (True) prints progress at 5% milestones
-        and a final summary, and 2 prints per-trial runtime and failure details.
+        ``verbose``: 0 (False) is silent, 1 (True) prints settings, 10% milestones with
+        an ETA, failures and a summary, and 2 uses per-trial details for progress.
 
         Each solver receives an independent copy of its MDP. Seeds are paired
         across solvers and MDPs for each repeat. Global NumPy and Python RNG
@@ -666,14 +668,25 @@ class Benchmark:
         rows = []
         numpy_state, random_state = np.random.get_state(), random.getstate()
         try:
-            if verbose == 1:
-                total_trials = len(self._mdps) * len(self._solvers) * repeats
-                next_progress = 5
-                execution_counts = Counter()
-                validation_counts = Counter()
+            if verbose:
+                benchmark_start = perf_counter()
+                model_count = len(self._mdps)
+                solver_count = len(self._solvers)
+                total_trials = model_count * solver_count * repeats
+                next_progress = 10
+                discount_text = (
+                    f" | discount={discount}" if discount is not None else ""
+                )
+                timeout_text = (
+                    f"{timeout} s/trial" if timeout is not None else "disabled"
+                )
                 validation_mode = "enabled" if validate else "disabled"
                 print(
-                    f"Benchmark starting | {total_trials} trials | validation {validation_mode}",
+                    f"{type(self).__name__} | {self.criterion}{discount_text}"
+                    f" | precision={precision}\n"
+                    f"{model_count} models × {solver_count} solvers × {repeats} repeats"
+                    f" = {total_trials} trials | timeout={timeout_text}"
+                    f" | validation {validation_mode}\n",
                     flush=True,
                 )
             experiment = capture_experiment(
@@ -691,13 +704,12 @@ class Benchmark:
             for model in self._mdps:
                 for solver_name, (constructor, kwargs) in self._solvers.items():
                     for repeat in range(repeats):
-                        if verbose == 2:
-                            print(
-                                f"{model.name} / {solver_name} "
-                                f"[{repeat + 1}/{repeats}]: ",
-                                end="",
-                                flush=True,
+                        if verbose:
+                            trial_label = (
+                                f"{model.name} / {solver_name} [{repeat + 1}/{repeats}]"
                             )
+                        if verbose == 2:
+                            print(f"{trial_label}: ", end="", flush=True)
                         runtime = np.nan
                         result = None
                         validation_method = self._custom_validation_methods.get(
@@ -801,7 +813,9 @@ class Benchmark:
                             }
                         )
                         if verbose == 2:
-                            message = f"{status} ({runtime:.3f} s)"
+                            message = status
+                            if np.isfinite(runtime):
+                                message += f" ({runtime:.3f} s)"
                             if error:
                                 message += f" — {error}"
                             if validate:
@@ -810,34 +824,54 @@ class Benchmark:
                                 message += f" — {validation_error}"
                             print(message, flush=True)
                         elif verbose == 1:
-                            execution_counts[status] += 1
-                            validation_counts[validation_status] += 1
+                            if status != "success":
+                                print(
+                                    f"Execution {status} | {trial_label} | {error}",
+                                    flush=True,
+                                )
+                            elif validation_status == "failed":
+                                print(
+                                    f"Validation failed | {trial_label}"
+                                    f" | {validation_error}",
+                                    flush=True,
+                                )
                             completed = len(rows)
                             percent = 100 * completed // total_trials
                             if next_progress <= percent < 100:
-                                message = (
-                                    f"{percent:3d}% | {completed}/{total_trials} trials"
-                                    f" | {execution_counts['timeout']} timeouts"
+                                elapsed_seconds = perf_counter() - benchmark_start
+                                remaining = total_trials - completed
+                                eta_seconds = elapsed_seconds / completed * remaining
+                                elapsed = timedelta(seconds=int(elapsed_seconds))
+                                eta = timedelta(seconds=round(eta_seconds))
+                                print(
+                                    f"{percent:3d}% | {completed}/{total_trials}"
+                                    f" completed | elapsed {elapsed} | ETA {eta}"
+                                    f" | last {trial_label}",
+                                    flush=True,
                                 )
-                                if validate:
-                                    message += f" | {validation_counts['failed']} validation failures"
-                                print(message, flush=True)
-                                next_progress = (percent // 5 + 1) * 5
-            if verbose == 1:
-                message = (
-                    f"Benchmark finished | {total_trials} trials"
-                    f" | execution: {execution_counts['success']} succeeded,"
-                    f" {execution_counts['timeout']} timed out,"
-                    f" {execution_counts['error']} errors"
-                )
-                if validate:
-                    message += (
-                        f" | validation: {validation_counts['passed']} passed,"
-                        f" {validation_counts['failed']} failed,"
-                        f" {validation_counts['not_run']} not run"
-                    )
-                print(message, flush=True)
+                                next_progress = (percent // 10 + 1) * 10
         finally:
             np.random.set_state(numpy_state)
             random.setstate(random_state)
-        return BenchmarkResult(rows=rows, experiment=experiment)
+        benchmark_result = BenchmarkResult(rows=rows, experiment=experiment)
+        if verbose:
+            elapsed = timedelta(seconds=int(perf_counter() - benchmark_start))
+            execution_counts = Counter(row["status"] for row in rows)
+            summary = (
+                f"\nFinished | {len(rows)}/{total_trials} completed"
+                f" | elapsed {elapsed}\n"
+                f"Execution  | {execution_counts['success']} succeeded"
+                f" | {execution_counts['timeout']} timed out"
+                f" | {execution_counts['error']} errors"
+            )
+            if validate:
+                validation_counts = Counter(row["validation_status"] for row in rows)
+                summary += (
+                    f"\nValidation | {validation_counts['passed']} passed"
+                    f" | {validation_counts['failed']} failed"
+                    f" | {validation_counts['not_run']} not run"
+                )
+            else:
+                summary += "\nValidation | disabled"
+            print(summary, flush=True)
+        return benchmark_result

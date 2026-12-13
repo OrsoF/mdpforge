@@ -42,7 +42,7 @@ def _dashboard_plots(result, *, reference):
     execution_panels = 1 + any("validation_status" in row for row in result.rows)
     plots = [
         (result.plot_speedup, {"solver": reference}, 1),
-        (result.plot_performance_profile, {}, 1),
+        (result.plot_performance_profile, {"max_factor": None}, 1),
         (result.plot_average_rank, {}, 1),
         (result.plot_elo, {}, 1),
         (result.plot_status, {}, execution_panels),
@@ -529,11 +529,12 @@ def plot_performance_profile(
 ) -> tuple:
     """Plot model-weighted Dolan-Moré runtime performance profiles.
 
-    max_factor: finite float greater than one; maximum displayed runtime ratio.
+    max_factor: None for an automatic limit, or a finite float greater than one.
     ax: Matplotlib axes, or None to create a figure.
     show: True displays the figure; False only returns (figure, axes).
     """
-    if (
+    automatic_limit = max_factor is None
+    if not automatic_limit and (
         isinstance(max_factor, (bool, np.bool_))
         or not isinstance(max_factor, (int, float, np.integer, np.floating))
         or not np.isfinite(max_factor)
@@ -541,10 +542,13 @@ def plot_performance_profile(
     ):
         raise ValueError("max_factor must be finite and greater than one")
     models, solvers, _, ratios = _performance_ratios(results, experiment)
+    if automatic_limit:
+        last_factor = np.max(ratios, where=np.isfinite(ratios), initial=1.0)
+        max_factor = max(1.05, 1 + 1.15 * (last_factor - 1))
     ordered, labels = _ordered_solver_labels(solvers, experiment)
 
     import matplotlib.pyplot as plt
-    from matplotlib.ticker import FuncFormatter, PercentFormatter
+    from matplotlib.ticker import FuncFormatter, MaxNLocator, PercentFormatter
 
     ink, muted, grid = "#142c40", "#526879", "#dae4ec"
     style = {
@@ -609,12 +613,19 @@ def plot_performance_profile(
         for side in ("bottom", "left"):
             ax.spines[side].set_color(grid)
         ax.tick_params(colors=muted, labelsize=10)
-        ax.set_xscale("log", base=2)
+        if automatic_limit and max_factor < 2:
+            ax.set_xscale("linear")
+            ax.xaxis.set_major_locator(MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]))
+        else:
+            ax.set_xscale("log", base=2)
+        if not automatic_limit:
+            ticks = [
+                factor
+                for factor in (1, 2, 4, 8, 16, 32, 64, 100)
+                if factor <= max_factor
+            ]
+            ax.set_xticks(ticks)
         ax.set_xlim(1, max_factor)
-        ticks = [
-            factor for factor in (1, 2, 4, 8, 16, 32, 64, 100) if factor <= max_factor
-        ]
-        ax.set_xticks(ticks)
         ax.xaxis.set_major_formatter(FuncFormatter(lambda factor, _: f"{factor:g}×"))
         ax.set_ylim(0, 1.04)
         ax.set_xlabel("Runtime / fastest eligible median", color=ink)

@@ -291,7 +291,7 @@ class BenchmarkResult:
     def plot_performance_profile(self, *, max_factor=20, ax=None, show=True):
         """Plot each solver's share of models completed within a runtime factor.
 
-        max_factor: finite float greater than one; maximum displayed factor.
+        max_factor: None for an automatic limit, or a finite float greater than one.
         ax: Matplotlib axes, or None to create a figure.
         show: True displays the figure; False only returns (figure, axes).
         """

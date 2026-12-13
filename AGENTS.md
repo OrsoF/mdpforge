@@ -51,4 +51,6 @@ Declare dependencies in `pyproject.toml`; keep NumPy/SciPy core imports independ
 
 In every reply to the user, use simple words and direct sentences. Explain technical terms when they are necessary, and describe concrete actions and results so the user does not have to guess what you mean. Avoid jargon and vague summaries.
 
-Finish with a short report: changes, checks and outcomes, remaining limitations. Explicitly report every major code change or design decision initiated by the agent beyond the user's request, including its reason and impact. Distinguish existing failures from regressions and local checks from hosted CI. Do not claim checks that were skipped, unavailable, or collected no tests.
+For questions, diagnoses, audits, and requests for advice, address every point in the first answer. Explain the facts that support your conclusion, citing relevant files or lines when useful. State any uncertainty that could change the conclusion.
+
+After making changes, finish with a short report covering the changes, checks and outcomes, and remaining limitations. Explicitly report every major code change or design decision initiated by the agent beyond the user's request, including its reason and impact. Distinguish existing failures from regressions and local checks from hosted CI. Do not claim checks that were skipped, unavailable, or collected no tests.
