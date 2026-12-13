@@ -723,14 +723,17 @@ class Benchmark:
         try:
             if verbose == 1:
                 total_trials = len(self._mdps) * len(self._solvers) * repeats
-                next_progress = 5
+                next_progress = 20
                 execution_counts = Counter()
                 validation_counts = Counter()
                 validation_mode = "enabled" if validate else "disabled"
-                print(
-                    f"Benchmark starting | {total_trials} trials | validation {validation_mode}",
-                    flush=True,
+                message = (
+                    f"Benchmark starting | {total_trials} trials"
+                    f" | validation {validation_mode}"
                 )
+                progress_width = len(message)
+                print(message, end="", flush=True)
+                progress_line_open = True
             experiment = capture_experiment(
                 self._mdps,
                 self._solvers,
@@ -886,8 +889,11 @@ class Benchmark:
                                 )
                                 if validate:
                                     message += f" | {validation_counts['failed']} validation failures"
-                                print(message, flush=True)
-                                next_progress = (percent // 5 + 1) * 5
+                                progress_width = max(progress_width, len(message))
+                                print(
+                                    f"\r{message:<{progress_width}}", end="", flush=True
+                                )
+                                next_progress = (percent // 20 + 1) * 20
             if verbose == 1:
                 message = (
                     f"Benchmark finished | {total_trials} trials"
@@ -901,8 +907,12 @@ class Benchmark:
                         f" {validation_counts['failed']} failed,"
                         f" {validation_counts['not_run']} not run"
                     )
-                print(message, flush=True)
+                progress_width = max(progress_width, len(message))
+                print(f"\r{message:<{progress_width}}", flush=True)
+                progress_line_open = False
         finally:
             np.random.set_state(numpy_state)
             random.setstate(random_state)
+            if progress_line_open:
+                print()
         return BenchmarkResult(rows=rows, experiment=experiment)
