@@ -10,6 +10,8 @@ from mdpforge.core.mdp import MDP
 TEST_PARAMETERS = {"state_dim": 36}
 METADATA = {
     "category": "navigation",
+    "available": False,
+    "reason": "The continuing pendulum has no absorbing goal or finite total return.",
     "description": "Discretized pendulum with torque control, damping, and stochastic actuation.",
     "reference": "Wingate and Seppi (2005), Prioritization methods for accelerating MDP solvers, JMLR 6; independent discretization.",
     "sizes": {

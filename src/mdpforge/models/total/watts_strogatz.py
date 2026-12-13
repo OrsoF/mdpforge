@@ -15,6 +15,8 @@ TEST_PARAMETERS = {
 }
 METADATA = {
     "category": "abstract",
+    "available": False,
+    "reason": "Rewiring can disconnect states from the goal.",
     "description": "Discounted goal-reaching MDP on a Watts-Strogatz small-world graph.",
     "reference": "Watts and Strogatz (1998), Nature 393:440-442; graph-to-MDP adaptation, this implementation.",
     "sizes": {

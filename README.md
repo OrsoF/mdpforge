@@ -81,7 +81,7 @@ From a checkout, install notebook dependencies with `python -m pip install -e ".
 If you use MDPForge in your research, please cite the software. The BibTeX entry is also available in [CITATION.bib](CITATION.bib).
 
 ```bibtex
-@software{Forghieri_MDPForge_2026,
+@software{forghieri2026mdpforge,
   author = {Forghieri, Orso},
   title = {{MDPForge: Finite Markov Decision Processes and Reproducible Solver Benchmarks}},
   year = {2026},

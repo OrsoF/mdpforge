@@ -11,7 +11,7 @@ TEST_PARAMETERS = {"state_dim": 12, "variant": 2}
 METADATA = {
     "category": "abstract",
     "description": "Linear goal-reaching chains: directed deterministic, bidirectional deterministic, or bidirectional stochastic.",
-    "reference": "Gravel and Champagne Gareau (2025), Topology-Driven Solver Selection, section 3; discounted adaptation.",
+    "reference": "Gravel and Champagne Gareau (2025), Topology-Driven Solver Selection, section 3; total-reward adaptation.",
     "sizes": {
         "tiny": {"requested_state_dim": 16, "parameters": {"variant": 2}},
         "small": {"requested_state_dim": 100, "parameters": {"variant": 2}},
@@ -22,6 +22,8 @@ METADATA = {
 
 
 class Model(MDP):
+    supported_criteria = frozenset({"total"})
+
     def __init__(
         self,
         state_dim: int = 100,
@@ -52,7 +54,7 @@ class Model(MDP):
         self.variant = int(variant)
         self.forward_probability = float(forward_probability)
         self.terminal_states = (state_dim - 1,)
-        self.name = f"{state_dim}_{self.action_dim}_extremelinear_{variant}_{forward_probability}"
+        self.name = f"{state_dim}_{self.action_dim}_extremelinear_total_{variant}_{forward_probability}"
 
     def _build_model(self):
         n = self.state_dim

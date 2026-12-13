@@ -9,6 +9,8 @@ from mdpforge.utils.topology_graphs import TopologyMDP
 TEST_PARAMETERS = {"state_dim": 16, "action_dim": 3, "edge_probability": 0.2, "seed": 2}
 METADATA = {
     "category": "abstract",
+    "available": False,
+    "reason": "Directed random edges do not guarantee a path from every state to a goal.",
     "description": "Discounted goal-reaching MDP on a directed Erdos-Renyi G(n,p) graph.",
     "reference": "Erdos and Renyi (1959), On Random Graphs I; graph-to-MDP adaptation, this implementation.",
     "sizes": {

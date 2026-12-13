@@ -1,95 +1,90 @@
 """Build reproducible size sweeps using the existing benchmark engine."""
 
+from collections.abc import Iterable
+from importlib import import_module
+from inspect import signature
+
 from mdpforge.core.benchmark import Benchmark
+from mdpforge.utils.catalogue import _select_models
 
 
 class ScalingBenchmark(Benchmark):
-    """Benchmark independent instances of one parameterized MDP family."""
+    """Benchmark one catalogue model across state sizes."""
 
     def __init__(self, criterion="discounted"):
         super().__init__(criterion=criterion)
         self._scaling_study = None
 
-    def add_family(self, factory, sizes, *, instances=3, seed=0, family=None):
-        """Register one size sweep constructed by ``factory(size, model_seed)``.
+    def add_family(
+        self,
+        model_name: str,
+        sizes: Iterable[int],
+        **model_options: object,
+    ):
+        """Register one catalogue model across requested state counts.
 
-        factory: callable returning a built MDP or an MDP with create_model().
-        sizes: distinct, positive integer targets passed to the factory.
-        instances: positive number of independent models per size.
-        seed: first model-generation seed, independent of Benchmark.run(seed=...).
-        family: optional human-readable label for the manifest.
+        model_name: Catalogue ID, such as "rooms".
+        sizes: Distinct positive integers passed as state_dim.
+        **model_options: Other model constructor options, excluding state_dim.
         """
         if self._scaling_study is not None or self._mdps:
             raise ValueError("Register one family per ScalingBenchmark study")
-        if not callable(factory):
-            raise TypeError("factory must be callable as factory(size, seed)")
+        if not isinstance(model_name, str) or not model_name.strip():
+            raise ValueError("model_name must be a nonempty catalogue ID")
         sizes = list(sizes)
         if not sizes or any(type(size) is not int or size < 1 for size in sizes):
             raise ValueError("sizes must contain positive integers")
         if len(set(sizes)) != len(sizes):
             raise ValueError("sizes must be distinct")
-        if type(instances) is not int or instances < 1:
-            raise ValueError("instances must be a positive integer")
-        if type(seed) is not int or seed < 0 or seed + len(sizes) * instances > 2**32:
-            raise ValueError("seed must allow a distinct 32-bit seed for each model")
-        if family is not None and (not isinstance(family, str) or not family.strip()):
-            raise ValueError("family must be a nonempty string or None")
+        if "state_dim" in model_options:
+            raise ValueError("state_dim is controlled by sizes")
+
+        catalogue = self._model_catalogue()
+        entry = _select_models([model_name], catalogue=catalogue)[0]
+        if not entry["available"]:
+            raise ValueError(f"Model {model_name!r} is unavailable: {entry['reason']}")
+        model_type = import_module(f"{catalogue.__name__}.{model_name}").Model
+        parameters = signature(model_type).parameters
+        if "state_dim" not in parameters:
+            raise ValueError(f"Model {model_name!r} does not accept state_dim")
 
         built = []
         metadata = {}
-        action_dim = None
-        for index, size in enumerate(sizes):
-            for instance in range(instances):
-                model_seed = seed + index * instances + instance
-                model = factory(size, model_seed)
-                if not hasattr(model, "create_model"):
-                    raise TypeError("factory must return a model with create_model()")
-                if type(model.state_dim) is not int or model.state_dim < 1:
-                    raise ValueError(
-                        "Factory must provide a positive integer state_dim"
-                    )
-                if action_dim is None:
-                    action_dim = model.action_dim
-                elif model.action_dim != action_dim:
-                    raise ValueError("All instances must have the same action_dim")
-                name = getattr(model, "name", None)
-                if not isinstance(name, str) or not name.strip():
-                    raise ValueError("Factory must provide a nonempty model name")
-                if name in metadata:
-                    raise ValueError(
-                        f"Duplicate model name {name!r}; include the generation "
-                        "distinct names are required for result reporting"
-                    )
-                # Avoid saving an entire sweep to the shared model cache. The
-                # factory must use seed in its generation and name for provenance.
-                expected_states, expected_actions = model.state_dim, model.action_dim
-                model.create_model(cache="off")
-                if (model.state_dim, model.action_dim) != (
-                    expected_states,
-                    expected_actions,
-                ):
-                    raise ValueError(
-                        "Model dimensions changed during matrix construction"
-                    )
-                model.requested_state_dim = size
-                metadata[name] = {
-                    "state_dim": model.state_dim,
-                    "requested_state_dim": size,
-                    "instance": instance,
-                    "model_seed": model_seed,
-                }
-                built.append(model)
+        for size in sizes:
+            model = model_type(state_dim=size, **model_options)
+            if type(model.state_dim) is not int or model.state_dim < 1:
+                raise ValueError("Model must provide a positive integer state_dim")
+            name = getattr(model, "name", None)
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError("Model must provide a nonempty name")
+            if name in metadata:
+                raise ValueError(
+                    f"Duplicate model name {name!r}; choose distinct sizes"
+                )
+            expected_states, expected_actions = model.state_dim, model.action_dim
+            model.create_model(cache="off")
+            if (model.state_dim, model.action_dim) != (
+                expected_states,
+                expected_actions,
+            ):
+                raise ValueError("Model dimensions changed during matrix construction")
+            model.requested_state_dim = size
+            metadata[name] = {
+                "state_dim": model.state_dim,
+                "requested_state_dim": size,
+                "instance": 0,
+            }
+            built.append(model)
 
         for model in built:
             self.add_mdp(model)
         self._scaling_study = {
             "type": "scaling",
             "variable": "state_dim",
-            "family": family,
+            "family": model_name,
             "sizes": sorted({entry["state_dim"] for entry in metadata.values()}),
             "requested_state_dims": sizes,
-            "instances": instances,
-            "seed": seed,
+            "instances": 1,
             "models": metadata,
         }
         return self

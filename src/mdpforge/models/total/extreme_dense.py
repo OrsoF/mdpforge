@@ -11,7 +11,7 @@ TEST_PARAMETERS = {"state_dim": 8, "variant": 1}
 METADATA = {
     "category": "abstract",
     "description": "Complete-graph benchmark: deterministic choice of each neighbor or one uniform stochastic action.",
-    "reference": "Gravel and Champagne Gareau (2025), Topology-Driven Solver Selection, section 3; discounted adaptation.",
+    "reference": "Gravel and Champagne Gareau (2025), Topology-Driven Solver Selection, section 3; total-reward adaptation.",
     "sizes": {
         "tiny": {"requested_state_dim": 8, "parameters": {"variant": 1}},
         "small": {"requested_state_dim": 20, "parameters": {"variant": 1}},
@@ -22,6 +22,8 @@ METADATA = {
 
 
 class Model(MDP):
+    supported_criteria = frozenset({"total"})
+
     def __init__(
         self, state_dim: int = 20, action_dim: int | None = None, *, variant: int = 1
     ):
@@ -40,7 +42,7 @@ class Model(MDP):
         self.action_dim = actions
         self.variant = int(variant)
         self.terminal_states = (state_dim - 1,)
-        self.name = f"{state_dim}_{actions}_extremedense_{variant}"
+        self.name = f"{state_dim}_{actions}_extremedense_total_{variant}"
 
     def _build_model(self):
         n = self.state_dim

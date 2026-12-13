@@ -12,7 +12,10 @@ import numpy as np
 from mdpforge.core.benchmark_result import BenchmarkResult
 from mdpforge.core.mdp import MDP, _validate_criterion
 from mdpforge.core.solve_result import SolveResult
-from mdpforge.core.validation import average_bellman_residual, validate_result
+from mdpforge.core.validation import (
+    average_bellman_residual,
+    validate_discounted_result,
+)
 from mdpforge.models import discounted, total
 from mdpforge.solvers import average as average_solvers
 from mdpforge.solvers import discounted as discounted_solvers
@@ -131,20 +134,14 @@ class Benchmark:
         self,
         model: MDP | str | Sequence[str] | None = None,
         *,
-        transitions=None,
-        reward=None,
-        terminal_states=None,
         size: str | None = None,
         category: str | None = None,
         verbose=False,
     ):
-        """Add MDPs by name, matrices, objects, or metadata filters.
+        """Add catalogue or already-built MDPs by name, object, or metadata filters.
 
         Args:
-            model: Catalogue ID(s), built MDP, or custom name.
-            transitions: Transition matrices (S, S), one per action.
-            reward: Reward matrix (S, A).
-            terminal_states: Terminal state indices for a total-reward matrix model.
+            model: Catalogue ID(s) or built MDP.
             size: "tiny", "small", "medium", or "large".
             category: Filter by "abstract", "navigation", "distributed_systems",
                 "service_operations", "asset_management", or "games_and_puzzles".
@@ -156,12 +153,10 @@ class Benchmark:
 
         Notes:
             Filters use AND and apply only to catalogue models.
-            Custom names must be unique. Groups skip unavailable models
-            and duplicates. Explicit IDs must match filters.
+            Model names must be unique. Groups skip unavailable models and
+            duplicates. Explicit IDs must match filters.
             Use `add_all_mdps()` to select the entire catalogue.
         """
-        if terminal_states is not None and self.criterion != "total":
-            raise ValueError("terminal_states is only used with criterion='total'")
         named_group = isinstance(model, Sequence) and not isinstance(model, str)
         if named_group and (
             not model
@@ -169,15 +164,9 @@ class Benchmark:
         ):
             raise ValueError("model must be a nonempty sequence of catalogue names.")
         if named_group or size is not None or category is not None:
-            if (
-                (model is not None and not isinstance(model, str) and not named_group)
-                or transitions is not None
-                or reward is not None
-                or terminal_states is not None
-            ):
+            if model is not None and not isinstance(model, str) and not named_group:
                 raise ValueError(
-                    "Catalogue selections cannot be combined with built objects "
-                    "or matrices."
+                    "Catalogue selections cannot be combined with built objects."
                 )
             if isinstance(model, str) and not model.strip():
                 raise ValueError("Each MDP must have a nonempty string 'name'.")
@@ -207,36 +196,11 @@ class Benchmark:
                 entry["name"]: entry for entry in self._model_catalogue().list_models()
             }
             if model in catalogue:
-                if (
-                    transitions is not None
-                    or reward is not None
-                    or terminal_states is not None
-                ):
-                    raise ValueError(
-                        f"Catalogue model {model!r} uses its generator; "
-                        "choose a custom name when supplying matrices."
-                    )
                 return self._add_catalogue_model(catalogue[model], verbose=verbose)
-            else:
-                if transitions is None or reward is None:
-                    raise ValueError(
-                        f"Unknown model {model!r}. Provide both transitions and reward "
-                        "for a custom MDP. Available models: "
-                        + ", ".join(sorted(catalogue))
-                    )
-                if verbose:
-                    print(f"Creating MDP {model!r} from matrices...", flush=True)
-                model = MDP.from_matrices(
-                    model,
-                    transitions,
-                    reward,
-                    criterion=self.criterion,
-                    terminal_states=terminal_states,
-                )
-        elif transitions is not None or reward is not None:
-            raise ValueError("Pass a name when providing transitions and reward.")
-        elif terminal_states is not None:
-            raise ValueError("terminal_states requires a matrix-defined model")
+            raise ValueError(
+                f"Unknown model {model!r}. Use add_custom_mdp() for matrices. "
+                "Available models: " + ", ".join(sorted(catalogue))
+            )
         name = getattr(model, "name", None)
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Each MDP must have a nonempty string 'name'.")
@@ -256,6 +220,38 @@ class Benchmark:
         if verbose:
             print(f"Added MDP {name!r}", flush=True)
         return self
+
+    def add_custom_mdp(
+        self, name: str, transitions, reward, *, terminal_states=None, verbose=False
+    ):
+        """Build and add an MDP from supplied transition and reward matrices.
+
+        name: Unique nonempty name outside the catalogue.
+        transitions: One (S, S) transition matrix per action.
+        reward: Reward matrix (S, A).
+        terminal_states: Terminal indices for criterion="total"; otherwise None.
+        verbose: True prints construction and registration progress; False is silent.
+        """
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("Each MDP must have a nonempty string 'name'.")
+        catalogue_names = {
+            entry["name"] for entry in self._model_catalogue().list_models()
+        }
+        if name in catalogue_names:
+            raise ValueError(
+                f"Catalogue model {name!r} uses its generator; "
+                "choose a custom name when supplying matrices."
+            )
+        if verbose:
+            print(f"Creating MDP {name!r} from matrices...", flush=True)
+        model = MDP.from_matrices(
+            name,
+            transitions,
+            reward,
+            criterion=self.criterion,
+            terminal_states=terminal_states,
+        )
+        return self.add_mdp(model, verbose=verbose)
 
     def remove_model(self, model_name: str):
         """Remove a registered model by name and return self.
@@ -311,18 +307,72 @@ class Benchmark:
                 )
         return self
 
-    def add_all_mdps(self, *, size: str | None = "small", verbose=False):
-        """Add all catalogue MDPs for an optional size preset; return self.
+    def add_all_mdps(
+        self, *, size: str | None = "small", limit: int | None = None, verbose: int = 0
+    ):
+        """Add catalogue MDPs for an optional size preset; return self.
 
         size: "tiny", "small", "medium" or "large"; None uses recipe defaults.
-        verbose: True prints model-loading progress; False keeps additions quiet.
+        limit: None selects all; nonnegative integer selects the first available recipes.
+        verbose: 0 (False) is silent, 1 (True) updates one line, 2 prints details.
         Unavailable sizes, duplicates and missing dependencies are skipped.
         """
-        for entry in self._model_catalogue().list_models(size=size, available=True):
+        if limit is not None and (type(limit) is not int or limit < 0):
+            raise ValueError("limit must be a nonnegative integer or None")
+        if not isinstance(verbose, int) or verbose not in (0, 1, 2):
+            raise ValueError("verbose must be 0 (False), 1 (True), or 2")
+        entries = self._model_catalogue().list_models(size=size, available=True)
+        if limit is not None:
+            entries = entries[:limit]
+        total = len(entries)
+        initial_count = len(self._mdps)
+        progress_width = 0
+        if verbose == 2:
+            print(f"Loading {total} catalogue MDPs (size={size!r})", flush=True)
+        for completed, entry in enumerate(entries):
+            if verbose:
+                start = perf_counter()
+                message = (
+                    f"{completed}/{total} ({100 * completed // total}%)"
+                    f" | loading {entry['name']!r}..."
+                )
+                if verbose == 1:
+                    progress_width = max(progress_width, len(message))
+                    print(f"\r{message:<{progress_width}}", end="", flush=True)
+                else:
+                    print(message, flush=True)
+            previous_count = len(self._mdps)
             preset = entry["sizes"][size] if size is not None else None
-            self._add_catalogue_model(
-                entry, preset=preset, grouped=True, verbose=verbose
+            try:
+                self._add_catalogue_model(
+                    entry, preset=preset, grouped=True, verbose=verbose == 2
+                )
+            except Exception:
+                if verbose == 1:
+                    print()
+                raise
+            if verbose:
+                status = "added" if len(self._mdps) > previous_count else "skipped"
+                done = completed + 1
+                message = (
+                    f"{done}/{total} ({100 * done // total}%)"
+                    f" | {status} {entry['name']!r} in {perf_counter() - start:.3f} s"
+                )
+                if verbose == 1:
+                    progress_width = max(progress_width, len(message))
+                    print(f"\r{message:<{progress_width}}", end="", flush=True)
+                else:
+                    print(message, flush=True)
+        if verbose:
+            added = len(self._mdps) - initial_count
+            message = (
+                f"Finished loading catalogue MDPs | {added} added,"
+                f" {total - added} skipped"
             )
+            if verbose == 1:
+                print(f"\r{message:<{progress_width}}", flush=True)
+            else:
+                print(message, flush=True)
         return self
 
     def add_default_mdps(self, *, verbose=False):
@@ -564,11 +614,13 @@ class Benchmark:
     def add_default_solvers(self):
         """Add the selected criterion's default solvers; return self."""
         if self.criterion == "total":
-            return self.add_solver("marmote_vi")
-        if self.criterion == "average":
+            names = ("marmote_vi", "mdpforge_mpi")
+        elif self.criterion == "average":
             raise ValueError("No default average-reward solvers are registered")
+        else:
+            names = ("mdpforge_vi", "mdpforge_mpi")
         registry = self._solvers.copy()
-        for name in ("mdpforge_vi", "mdpforge_mpi"):
+        for name in names:
             constructor = _load_solver(name, catalogue=self._solver_catalogue())
             if any(existing is constructor for existing, _ in registry.values()):
                 continue
@@ -603,19 +655,19 @@ class Benchmark:
         ``precision`` is passed to each solver. All failures are recorded rather
         than interrupting the remaining comparisons.
 
-        ``validate``: True validates each result (default); False skips certification.
+        ``validate``: True checks each result (default); False skips these checks.
         Validation runs outside solver timing and releases the result before the
         next trial.
         Validation status, errors and runtime are recorded separately;
         ``success`` always means execution completed, not certified accuracy.
         ``validation_status`` is ``not_run``, ``passed`` or ``failed``;
-        ``error_bound`` is available only for passed discounted/total certificates.
-        Average reward checks the gain-centered Bellman residual, or its span
-        without a gain, against precision; ``residual`` records this diagnostic
+        ``error_bound`` is available only for passed discounted certificates.
+        Total reward checks the Bellman residual; average reward checks its
+        gain-centered residual or span. ``residual`` records these diagnostics
         without certifying relative value error.
 
-        ``verbose``: 0 (False) is silent, 1 (True) prints settings, 10% milestones with
-        an ETA, failures and a summary, and 2 uses per-trial details for progress.
+        ``verbose``: 0 (False) is silent, 1 (True) prints progress at 20% milestones
+        and a final summary, and 2 prints per-trial runtime and failure details.
 
         Each solver receives an independent copy of its MDP. Seeds are paired
         across solvers and MDPs for each repeat. Global NumPy and Python RNG
@@ -667,26 +719,16 @@ class Benchmark:
 
         rows = []
         numpy_state, random_state = np.random.get_state(), random.getstate()
+        progress_line_open = False
         try:
-            if verbose:
-                benchmark_start = perf_counter()
-                model_count = len(self._mdps)
-                solver_count = len(self._solvers)
-                total_trials = model_count * solver_count * repeats
-                next_progress = 10
-                discount_text = (
-                    f" | discount={discount}" if discount is not None else ""
-                )
-                timeout_text = (
-                    f"{timeout} s/trial" if timeout is not None else "disabled"
-                )
+            if verbose == 1:
+                total_trials = len(self._mdps) * len(self._solvers) * repeats
+                next_progress = 5
+                execution_counts = Counter()
+                validation_counts = Counter()
                 validation_mode = "enabled" if validate else "disabled"
                 print(
-                    f"{type(self).__name__} | {self.criterion}{discount_text}"
-                    f" | precision={precision}\n"
-                    f"{model_count} models × {solver_count} solvers × {repeats} repeats"
-                    f" = {total_trials} trials | timeout={timeout_text}"
-                    f" | validation {validation_mode}\n",
+                    f"Benchmark starting | {total_trials} trials | validation {validation_mode}",
                     flush=True,
                 )
             experiment = capture_experiment(
@@ -769,11 +811,11 @@ class Benchmark:
                                         validate_total_result,
                                     )
 
-                                    error_bound = validate_total_result(
+                                    residual = validate_total_result(
                                         model, result, precision=precision
                                     )
                                 else:
-                                    error_bound = validate_result(
+                                    error_bound = validate_discounted_result(
                                         model,
                                         result,
                                         discount=discount,
@@ -838,40 +880,29 @@ class Benchmark:
                             completed = len(rows)
                             percent = 100 * completed // total_trials
                             if next_progress <= percent < 100:
-                                elapsed_seconds = perf_counter() - benchmark_start
-                                remaining = total_trials - completed
-                                eta_seconds = elapsed_seconds / completed * remaining
-                                elapsed = timedelta(seconds=int(elapsed_seconds))
-                                eta = timedelta(seconds=round(eta_seconds))
-                                print(
-                                    f"{percent:3d}% | {completed}/{total_trials}"
-                                    f" completed | elapsed {elapsed} | ETA {eta}"
-                                    f" | last {trial_label}",
-                                    flush=True,
+                                message = (
+                                    f"{percent:3d}% | {completed}/{total_trials} trials"
+                                    f" | {execution_counts['timeout']} timeouts"
                                 )
-                                next_progress = (percent // 10 + 1) * 10
+                                if validate:
+                                    message += f" | {validation_counts['failed']} validation failures"
+                                print(message, flush=True)
+                                next_progress = (percent // 5 + 1) * 5
+            if verbose == 1:
+                message = (
+                    f"Benchmark finished | {total_trials} trials"
+                    f" | execution: {execution_counts['success']} succeeded,"
+                    f" {execution_counts['timeout']} timed out,"
+                    f" {execution_counts['error']} errors"
+                )
+                if validate:
+                    message += (
+                        f" | validation: {validation_counts['passed']} passed,"
+                        f" {validation_counts['failed']} failed,"
+                        f" {validation_counts['not_run']} not run"
+                    )
+                print(message, flush=True)
         finally:
             np.random.set_state(numpy_state)
             random.setstate(random_state)
-        benchmark_result = BenchmarkResult(rows=rows, experiment=experiment)
-        if verbose:
-            elapsed = timedelta(seconds=int(perf_counter() - benchmark_start))
-            execution_counts = Counter(row["status"] for row in rows)
-            summary = (
-                f"\nFinished | {len(rows)}/{total_trials} completed"
-                f" | elapsed {elapsed}\n"
-                f"Execution  | {execution_counts['success']} succeeded"
-                f" | {execution_counts['timeout']} timed out"
-                f" | {execution_counts['error']} errors"
-            )
-            if validate:
-                validation_counts = Counter(row["validation_status"] for row in rows)
-                summary += (
-                    f"\nValidation | {validation_counts['passed']} passed"
-                    f" | {validation_counts['failed']} failed"
-                    f" | {validation_counts['not_run']} not run"
-                )
-            else:
-                summary += "\nValidation | disabled"
-            print(summary, flush=True)
-        return benchmark_result
+        return BenchmarkResult(rows=rows, experiment=experiment)
