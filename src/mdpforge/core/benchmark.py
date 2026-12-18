@@ -2,9 +2,10 @@
 
 import random
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import timedelta
+from itertools import product
 from time import perf_counter
 
 import numpy as np
@@ -62,6 +63,45 @@ def _same_options(left, right):
         except (TypeError, ValueError):
             return False
     return True
+
+
+def _solver_configurations(options, param_grid):
+    """Expand a grid of solver options in the order provided."""
+    if param_grid is None:
+        param_grid = {}
+    elif not isinstance(param_grid, Mapping) or not param_grid:
+        raise ValueError("param_grid must be a nonempty mapping of solver options")
+
+    reserved = {
+        "model",
+        "transitions",
+        "rewards",
+        "discount",
+        "precision",
+        "final_precision",
+    } & (options.keys() | param_grid.keys())
+    if reserved:
+        raise ValueError(f"Solver parameters controlled by run(): {sorted(reserved)}")
+
+    overlap = options.keys() & param_grid.keys()
+    if overlap:
+        raise ValueError(
+            f"Solver options also supplied in param_grid: {sorted(overlap)}"
+        )
+    for name, candidates in param_grid.items():
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("param_grid option names must be nonempty strings")
+        if (
+            not isinstance(candidates, Sequence)
+            or isinstance(candidates, (str, bytes, bytearray))
+            or not candidates
+        ):
+            raise ValueError(f"param_grid[{name!r}] must be a nonempty sequence")
+
+    return tuple(
+        options | dict(zip(param_grid, values, strict=True))
+        for values in product(*param_grid.values())
+    )
 
 
 class Benchmark:
@@ -456,6 +496,7 @@ class Benchmark:
         validation_method="residual",
         family=None,
         backend=None,
+        param_grid=None,
         **options,
     ):
         """Add solvers by name, metadata filters, or custom implementation.
@@ -471,7 +512,9 @@ class Benchmark:
                 SolveResult carrying the policy or lower/upper values.
             family: Algorithm family ("vi", "pi", "mpi", "lp", "experimental").
             backend: Implementation library (e.g., "mdpforge", "mdptoolbox").
-            **options: Solver-specific arguments passed at initialization.
+            param_grid: None or a nonempty mapping of option names to nonempty
+                sequences of candidates. Register every combination in grid order.
+            **options: Fixed solver arguments, distinct from the grid options.
 
         Returns:
             self: Current instance for method chaining.
@@ -510,21 +553,12 @@ class Benchmark:
             raise ValueError(
                 "Metadata filters cannot accompany a custom solve_function"
             )
-        reserved = {
-            "model",
-            "transitions",
-            "rewards",
-            "discount",
-            "precision",
-            "final_precision",
-        } & options.keys()
-        if reserved:
-            raise ValueError(
-                f"Solver parameters controlled by run(): {sorted(reserved)}"
-            )
+        configurations = _solver_configurations(options, param_grid)
         if grouped:
             return self._add_solver_group(
-                self._solver_catalogue().list_solvers(**filters), options
+                self._solver_catalogue().list_solvers(**filters),
+                configurations,
+                skip_existing=param_grid is None,
             )
         if solve_function is None:
             catalogue = {
@@ -549,13 +583,34 @@ class Benchmark:
                 backend=catalogue[solver_name]["backend"],
                 catalogue=self._solver_catalogue(),
             )
-        registered_name = self._register_solver(solver_name, solve_function, options)
+        registry = self._solvers if param_grid is None else self._solvers.copy()
+        registered_names = [
+            self._register_solver(
+                solver_name,
+                solve_function,
+                configuration,
+                registry=registry,
+                allow_variants=param_grid is not None,
+            )
+            for configuration in configurations
+        ]
+        if param_grid is not None:
+            self._solvers.update(registry)
         if custom:
-            self._custom_validation_methods[registered_name] = validation_method
+            self._custom_validation_methods.update(
+                dict.fromkeys(registered_names, validation_method)
+            )
         return self
 
     def _register_solver(
-        self, name, constructor, options, *, registry=None, skip_existing=False
+        self,
+        name,
+        constructor,
+        options,
+        *,
+        registry=None,
+        skip_existing=False,
+        allow_variants=False,
     ):
         """Assign a unique key and register one solver configuration."""
         if not callable(constructor):
@@ -563,7 +618,7 @@ class Benchmark:
         _check_solver_options(name, constructor, options, self.criterion)
         if registry is None:
             registry = self._solvers
-        auto_name = (
+        auto_name = allow_variants or (
             is_catalogue_solver(constructor)
             and name == constructor.__module__.rsplit(".", 1)[-1]
         )
@@ -599,15 +654,20 @@ class Benchmark:
         self._custom_validation_methods.pop(solver_name, None)
         return self
 
-    def _add_solver_group(self, entries, options):
+    def _add_solver_group(self, entries, configurations, *, skip_existing=True):
         """Check the entire selection before committing new registrations."""
         registry = self._solvers.copy()
         for name, constructor in _available_solvers(
             entries, catalogue=self._solver_catalogue()
         ):
-            self._register_solver(
-                name, constructor, options, registry=registry, skip_existing=True
-            )
+            for options in configurations:
+                self._register_solver(
+                    name,
+                    constructor,
+                    options,
+                    registry=registry,
+                    skip_existing=skip_existing,
+                )
         self._solvers.update(registry)
         return self
 
@@ -637,7 +697,7 @@ class Benchmark:
             for entry in self._solver_catalogue().list_solvers()
             if entry["name"] not in self._solvers
         )
-        return self._add_solver_group(entries, {})
+        return self._add_solver_group(entries, ({},))
 
     def run(
         self,
