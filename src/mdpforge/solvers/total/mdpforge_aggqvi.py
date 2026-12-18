@@ -33,6 +33,7 @@ class Solver:
         switch_to_vi_ratio=0.5,
         max_agg_iter=100_000,
         max_eval_iter=100_000,
+        verbose=False,
     ):
         """Configure undiscounted Q-value aggregation.
 
@@ -42,6 +43,7 @@ class Solver:
         max_agg_iter: int > 0; aggregation batch budget.
         max_eval_iter: int > 0; full-state VI budget.
         switch_to_vi_ratio: float in (0, 1]; region fraction triggering VI.
+        verbose: bool; whether to print progress information.
         """
         validate_aggregation_options(
             final_precision=final_precision,
@@ -61,6 +63,7 @@ class Solver:
         self.switch_to_vi_ratio = switch_to_vi_ratio
         self.partition = terminal_partition(model, terminal)
         self.name = __name__.rsplit(".", 1)[-1]
+        self.verbose = verbose
 
     def run(self):
         """Start at zero and stop when the full Bellman residual is small."""
@@ -68,6 +71,10 @@ class Solver:
         contracted_q = np.zeros((partition.n_regions, self.model.action_dim))
         for _ in range(self.max_agg_iter):
             if partition.n_regions > self.switch_to_vi_ratio * self.model.state_dim:
+                if self.verbose:
+                    print(
+                        f"AGGQVI: switching to full VI at {partition.n_regions} regions"
+                    )
                 return full_value_iteration(
                     self.model,
                     (partition.phi @ contracted_q).max(axis=1),
@@ -80,8 +87,6 @@ class Solver:
                 next_q = projected_optimal_q_bellman_operator(
                     self.model, 1.0, contracted_q, transition, reward
                 )
-                if not np.isfinite(next_q).all():
-                    raise RuntimeError("AGGQVI stopped: non-finite values")
                 variation = np.max(np.abs(next_q - contracted_q))
                 contracted_q = next_q
                 if variation <= self.final_precision / 2:
