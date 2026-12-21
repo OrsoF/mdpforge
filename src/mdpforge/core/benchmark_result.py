@@ -1,19 +1,26 @@
-"""Measurements and provenance of one finite discounted MDP benchmark run."""
+"""Benchmark measurements and their provenance."""
 
 import csv
 import json
+from collections import Counter
 from collections.abc import Sequence
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 
 from mdpforge.utils.analysis import (
     _aggregate_rows,
     _performance_ratios,
+    _rank_solvers_by_model,
+    _requires_validation,
     _result_dashboard,
     _scaling_statistics,
+    _settings_key,
+    _solver_description,
 )
 from mdpforge.utils.catalogue import _recorded_model_recipes
 from mdpforge.utils.persistence import BENCHMARKS_PATH
@@ -23,6 +30,8 @@ _FIELD_TYPES = {
     "requested_state_dim": lambda value: int(value) if value else None,
     "action_dim": int,
     "repeat": int,
+    "source_experiment_id": lambda value: value or None,
+    "source_repeat": lambda value: int(value) if value else None,
     "seed": int,
     "discount": lambda value: float(value) if value else None,
     "epsilon": float,
@@ -48,9 +57,72 @@ def _filter_names(value, field):
     return set(values)
 
 
+def _solver_aliases(names, source, merged, variants, reserved):
+    """Keep distinct configurations separate when runs reuse a solver ID."""
+    records = source.get("solvers", {})
+    original_names = source.get("solver_names", {})
+    aliases = {}
+    for name in names:
+        record = records.get(name)
+        original = original_names.get(name, name)
+        choices = variants.setdefault(original, {})
+        for alias, previous in choices.items():
+            if record == previous:
+                break
+        else:
+            alias = name
+            suffix = 2
+            while alias in merged or (alias != name and alias in reserved):
+                alias = f"{original}_{suffix}"
+                suffix += 1
+            choices[alias] = record
+            merged[alias] = record
+        aliases[name] = alias
+    return aliases
+
+
+def _repeat_plan(result, models, solvers):
+    """Return expected trial counts and legacy repeat labels for each model."""
+    experiment = result.experiment or {}
+    expected = experiment.get("expected_repeats")
+    if expected is not None:
+        return {
+            model: {
+                solver: count
+                for solver, count in expected.get(model, {}).items()
+                if solver in solvers
+            }
+            for model in models
+        }, {}
+
+    repeats = experiment.get("settings", {}).get("repeats")
+    if repeats is not None:
+        if type(repeats) is not int or repeats < 1:
+            raise ValueError("Manifest repeats must be a positive integer")
+        return {model: dict.fromkeys(solvers, repeats) for model in models}, {}
+
+    counts = {model: Counter() for model in models}
+    labels = {model: set() for model in models}
+    for row in result.rows:
+        model = row["model"]
+        counts[model][row["solver"]] += 1
+        labels[model].add(row.get("repeat"))
+    plan, slots = {}, {}
+    for model in models:
+        if None in labels[model] and len(labels[model]) > 1:
+            raise ValueError(f"Inconsistent repeat fields for model {model!r}")
+        labels[model].discard(None)
+        slots[model] = {
+            label: index for index, label in enumerate(sorted(labels[model]), 1)
+        }
+        count = len(slots[model]) or max(counts[model].values(), default=0)
+        plan[model] = dict.fromkeys(counts[model], count)
+    return plan, slots
+
+
 @dataclass
 class BenchmarkResult:
-    """A run's rows and captured experiment metadata, independent of Benchmark.
+    """Benchmark trial rows and captured experiment metadata.
 
     rows: trial dictionaries, with numerical values and technical solver IDs.
     experiment: captured manifest, or None for a CSV without a companion manifest.
@@ -58,6 +130,139 @@ class BenchmarkResult:
 
     rows: list[dict]
     experiment: dict | None = None
+
+    @classmethod
+    def concat(
+        cls, *results: "BenchmarkResult | Sequence[BenchmarkResult]"
+    ) -> "BenchmarkResult":
+        """Combine results with matching criterion, discount, precision and validation mode.
+
+        results: BenchmarkResult objects passed separately or as one sequence.
+        """
+        if len(results) == 1 and isinstance(results[0], Sequence):
+            results = tuple(results[0])
+        if any(not isinstance(result, cls) for result in results):
+            raise TypeError("Pass BenchmarkResult objects or a sequence of them")
+        results = [result for result in results if result.rows]
+        if not results:
+            return cls(rows=[])
+        if len(results) == 1:
+            return deepcopy(results[0])
+        if len({id(result) for result in results}) != len(results):
+            raise ValueError("A BenchmarkResult appears more than once")
+
+        settings = {_settings_key(row) for result in results for row in result.rows}
+        if len(settings) != 1:
+            raise ValueError(
+                "Cannot combine different criterion, discount or precision settings"
+            )
+        validation = {
+            _requires_validation(result.rows, result.experiment) for result in results
+        }
+        if len(validation) != 1:
+            raise ValueError("Cannot combine runs with different validation modes")
+        criterion, discount, precision = settings.pop()
+        experiment_id = str(uuid4())
+
+        sources = [result.experiment or {} for result in results]
+        reserved = {name for source in sources for name in source.get("solvers", {})}
+        reserved.update(row["solver"] for result in results for row in result.rows)
+        models, dimensions, solvers, variants, expected = {}, {}, {}, {}, {}
+        rows, seen = [], set()
+        for result, source in zip(results, sources):
+            source_models = source.get("models", {})
+            source_solvers = source.get("solvers", {})
+            for name, record in source_models.items():
+                if models.setdefault(name, record) != record:
+                    raise ValueError(f"Conflicting definitions for model {name!r}")
+
+            model_names = dict.fromkeys(
+                [*source_models, *(row["model"] for row in result.rows)]
+            )
+            solver_names = dict.fromkeys(
+                [*source_solvers, *(row["solver"] for row in result.rows)]
+            )
+            aliases = _solver_aliases(solver_names, source, solvers, variants, reserved)
+            plan, legacy_slots = _repeat_plan(result, model_names, solver_names)
+            positions = Counter()
+            used = set()
+            for row in result.rows:
+                model, solver = row["model"], row["solver"]
+                for field in ("state_dim", "action_dim"):
+                    value = row.get(field)
+                    if (
+                        value is not None
+                        and dimensions.setdefault((model, field), value) != value
+                    ):
+                        raise ValueError(f"Conflicting dimensions for model {model!r}")
+
+                pair = model, solver
+                positions[pair] += 1
+                repeat = row.get("repeat")
+                slot = legacy_slots.get(model, {}).get(repeat, repeat)
+                if slot is None:
+                    slot = positions[pair]
+                trial = model, solver, slot
+                if not 1 <= slot <= plan[model].get(solver, 0) or trial in used:
+                    raise ValueError(f"Invalid repeats for {model!r} / {solver!r}")
+                used.add(trial)
+
+                origin = row.get(
+                    "source_experiment_id",
+                    row.get("experiment_id") or source.get("experiment_id"),
+                )
+                original_repeat = row.get("source_repeat", repeat)
+                original_solver = row.get("source_solver", solver)
+                if origin and original_repeat is not None:
+                    key = origin, model, original_solver, original_repeat
+                    if key in seen:
+                        raise ValueError(
+                            f"Trial appears more than once for {model!r} / {original_solver!r}"
+                        )
+                    seen.add(key)
+                alias = aliases[solver]
+                offset = expected.get(model, {}).get(alias, 0)
+                rows.append(
+                    {
+                        **row,
+                        "experiment_id": experiment_id,
+                        "criterion": criterion,
+                        "solver": alias,
+                        "repeat": offset + slot,
+                        "source_experiment_id": origin,
+                        "source_repeat": original_repeat,
+                        "source_solver": original_solver,
+                    }
+                )
+            for model, counts in plan.items():
+                totals = expected.setdefault(model, {})
+                for solver, count in counts.items():
+                    alias = aliases[solver]
+                    totals[alias] = totals.get(alias, 0) + count
+
+        experiment = {
+            "schema_version": 2,
+            "experiment_id": experiment_id,
+            "settings": {
+                "criterion": criterion,
+                "discount": discount,
+                "precision": precision,
+                "validate": validation.pop(),
+            },
+            "models": models,
+            "solvers": {
+                name: record for name, record in solvers.items() if record is not None
+            },
+            "solver_names": {
+                alias: name for name, choices in variants.items() for alias in choices
+            },
+            "expected_repeats": expected,
+            "sources": [result.experiment for result in results],
+        }
+        study = sources[0].get("study")
+        if study is not None and all(source.get("study") == study for source in sources):
+            experiment["study"] = study
+        return cls(rows=rows, experiment=deepcopy(experiment))
 
     def filter(
         self,
@@ -128,6 +333,16 @@ class BenchmarkResult:
                     name: solvers[name] for name in solvers if name in solver_names
                 },
             }
+            if "expected_repeats" in experiment:
+                experiment["expected_repeats"] = {
+                    name: {
+                        solver: count
+                        for solver, count in counts.items()
+                        if solver in solver_names
+                    }
+                    for name, counts in experiment["expected_repeats"].items()
+                    if name in model_names
+                }
             study = experiment.get("study")
             if (model is not None or model_category is not None) and (
                 study and study.get("type") == "scaling"
@@ -157,11 +372,29 @@ class BenchmarkResult:
             [aggregated[model, solver] for model in models for solver in solvers]
         )
 
-    def dashboard(self, *, reference: str | None = None):
-        """Return an HTML dashboard with solver comparisons and plots.
+    def show_best_model(self) -> None:
+        """Print the best solver and its options per MDP, ranked by median runtime."""
+        if not self.rows:
+            print("No benchmark measurements available.")
+            return
 
-        reference: registered solver ID; None uses the first solver in the rows.
-        Holm is applied separately across opponents for each statistical test.
+        require_validation = _requires_validation(self.rows, self.experiment)
+        models, solvers, aggregated = _aggregate_rows(
+            self.rows, self.experiment, require_validation=require_validation
+        )
+        rankings = _rank_solvers_by_model(models, solvers, aggregated)
+        for model, ranked in rankings.items():
+            description = (
+                _solver_description(ranked[0]["solver"], self.experiment)
+                if ranked
+                else "No eligible solver"
+            )
+            print(f"{model} | {description}")
+
+    def dashboard(self, *, reference: str | None = None):
+        """Return an HTML dashboard with model rankings, trial status and plots.
+
+        reference: registered solver ID for speedups, or None for the first solver.
         """
         return _result_dashboard(self, reference=reference)
 
@@ -471,8 +704,11 @@ class BenchmarkResult:
         if self.experiment is None and path.with_suffix(".experiment.json").exists():
             raise ValueError("Cannot replace a CSV with an unrelated existing manifest")
         mode = "x" if automatic else "w"
+        fields = self.rows[0].keys()
+        if (self.experiment or {}).get("expected_repeats") is not None:
+            fields = dict.fromkeys(field for row in self.rows for field in row)
         with path.open(mode, encoding="utf-8", newline="") as handle:
-            writer = csv.DictWriter(handle, fieldnames=self.rows[0].keys())
+            writer = csv.DictWriter(handle, fieldnames=fields)
             writer.writeheader()
             writer.writerows(self.rows)
         if self.experiment is not None:
@@ -508,6 +744,7 @@ class BenchmarkResult:
             missing = _REQUIRED_FIELDS - set(reader.fieldnames or [])
             if missing:
                 raise ValueError(f"{path}: missing CSV columns: {sorted(missing)}")
+            combined = "source_experiment_id" in reader.fieldnames
             rows = []
             for number, row in enumerate(reader, 2):
                 if None in row or any(value is None for value in row.values()):
@@ -515,7 +752,17 @@ class BenchmarkResult:
                 try:
                     for field, convert in _FIELD_TYPES.items():
                         if field in row:
+                            if (
+                                combined
+                                and not row[field]
+                                and convert in (int, float)
+                                and field not in _REQUIRED_FIELDS
+                            ):
+                                del row[field]
+                                continue
                             row[field] = convert(row[field])
+                    if combined and row.get("validation_status") == "":
+                        del row["validation_status"]
                 except ValueError as exc:
                     raise ValueError(
                         f"{path}: invalid number in CSV row {number}"
@@ -524,10 +771,7 @@ class BenchmarkResult:
         if not rows:
             raise ValueError(f"{path}: no benchmark measurements")
         experiment_ids = {row.get("experiment_id") for row in rows}
-        settings = {
-            (row.get("criterion", "discounted"), row["discount"], row["epsilon"])
-            for row in rows
-        }
+        settings = {_settings_key(row) for row in rows}
         if len(experiment_ids) > 1 or len(settings) > 1:
             raise ValueError(f"{path}: CSV contains multiple benchmark runs")
         manifest_path = path.with_suffix(".experiment.json")

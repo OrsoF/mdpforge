@@ -737,8 +737,9 @@ class Benchmark:
         gain-centered residual or span. ``residual`` records these diagnostics
         without certifying relative value error.
 
-        ``verbose``: 0 (False) is silent, 1 (True) prints progress at 20% milestones
-        and a final summary, and 2 prints per-trial runtime and failure details.
+        ``verbose``: 0 (False) is silent, 1 (True) updates one progress line after
+        each trial and ends with a summary, and 2 prints per-trial runtime and
+        failure details.
 
         Each solver receives an independent copy of its MDP. Seeds are paired
         across solvers and MDPs for each repeat. Global NumPy and Python RNG
@@ -794,7 +795,6 @@ class Benchmark:
         try:
             if verbose == 1:
                 total_trials = len(self._mdps) * len(self._solvers) * repeats
-                next_progress = 20
                 execution_counts = Counter()
                 validation_counts = Counter()
                 validation_mode = "enabled" if validate else "disabled"
@@ -952,8 +952,8 @@ class Benchmark:
                                     flush=True,
                                 )
                             completed = len(rows)
-                            percent = 100 * completed // total_trials
-                            if next_progress <= percent < 100:
+                            if completed < total_trials:
+                                percent = 100 * completed // total_trials
                                 message = (
                                     f"{percent:3d}% | {completed}/{total_trials} trials"
                                     f" | {execution_counts['timeout']} timeouts"
@@ -964,10 +964,9 @@ class Benchmark:
                                 print(
                                     f"\r{message:<{progress_width}}", end="", flush=True
                                 )
-                                next_progress = (percent // 20 + 1) * 20
             if verbose == 1:
                 message = (
-                    f"Benchmark finished | {total_trials} trials"
+                    f"100% | Benchmark finished | {total_trials} trials"
                     f" | execution: {execution_counts['success']} succeeded,"
                     f" {execution_counts['timeout']} timed out,"
                     f" {execution_counts['error']} errors"

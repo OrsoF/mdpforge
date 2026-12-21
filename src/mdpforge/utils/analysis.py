@@ -35,156 +35,177 @@ class _DashboardHTML(str):
         return str(self)
 
 
-def _dashboard_plots(result, *, reference):
-    """Arrange the existing plots and embed the combined figure."""
+def _requires_validation(rows, experiment):
+    """Use the recorded validation mode or infer it from recorded checks."""
+    validate = (experiment or {}).get("settings", {}).get("validate")
+    if validate is not None:
+        return validate
+    return any(row.get("validation_status") in ("passed", "failed") for row in rows)
+
+
+def _rank_solvers_by_model(models, solvers, aggregated):
+    """Order eligible solver records for each MDP by median runtime."""
+    rankings = {}
+    for model in models:
+        candidates = (aggregated[model, solver] for solver in solvers)
+        rankings[model] = sorted(
+            (record for record in candidates if record["complete"]),
+            key=lambda record: record["median_runtime"],
+        )
+    return rankings
+
+
+def _solver_description(name, experiment):
+    """Format the registered solver ID and its explicitly supplied options."""
+    options = (experiment or {}).get("solvers", {}).get(name, {}).get("options", {})
+    if not options:
+        return name
+    option_text = ", ".join(f"{key}={value!r}" for key, value in options.items())
+    return f"{name} ({option_text})"
+
+
+def _dashboard_rankings(rankings, aggregated, experiment, *, reference):
+    """Render the winner per MDP or the top five configurations for one MDP."""
+    import pandas as pd
+
+    limit = 5 if len(rankings) == 1 else 1
+    speedup_column = f"Speedup vs {reference}"
+    records = []
+    for model, ranked in rankings.items():
+        if not ranked:
+            records.append(
+                {
+                    "MDP": model,
+                    "Solver": "No eligible solver",
+                    "Median time (s)": np.nan,
+                    "Gap to second": np.nan,
+                    speedup_column: np.nan,
+                }
+            )
+            continue
+
+        reference_time = aggregated[model, reference]["median_runtime"]
+        for index, record in enumerate(ranked[:limit]):
+            runtime = record["median_runtime"]
+            gap = (
+                (ranked[1]["median_runtime"] - runtime) / runtime
+                if index == 0 and len(ranked) > 1
+                else np.nan
+            )
+            records.append(
+                {
+                    "MDP": model,
+                    "Solver": _solver_description(record["solver"], experiment),
+                    "Median time (s)": runtime,
+                    "Gap to second": gap,
+                    speedup_column: reference_time / runtime,
+                }
+            )
+
+    heading = "Top configurations" if limit == 5 else "Best solver per MDP"
+    table = pd.DataFrame(records).to_html(
+        index=False,
+        border=0,
+        na_rep="—",
+        float_format="{:.4g}".format,
+        formatters={"Gap to second": "{:.1%}".format, speedup_column: "{:.3g}×".format},
+    )
+    return f'<h3>{heading}</h3><div style="overflow-x:auto">{table}</div>'
+
+
+def _dashboard_plots(result, *, reference, require_validation, n_models):
+    """Render the default status, comparison and scaling plots as separate images."""
     import matplotlib.pyplot as plt
 
-    execution_panels = 1 + any("validation_status" in row for row in result.rows)
-    plots = [
-        (result.plot_speedup, {"solver": reference}, 1),
-        (result.plot_performance_profile, {"max_factor": None}, 1),
-        (result.plot_average_rank, {}, 1),
-        (result.plot_elo, {}, 1),
-        (result.plot_status, {}, execution_panels),
-        (result.plot_runtime_distribution, {}, 1),
-    ]
-    matrix_plots = [
-        (result.plot_pairwise_wins, {}, 1),
-        (result.plot_heat, {"reference": reference}, 1),
-    ]
-    notes = []
+    data = (result.rows, result.experiment)
+    plots = [("Trial status", result.plot_status, (), {})]
+    if require_validation:
+        plots.append(("Elo", result.plot_elo, (), {}))
+    if n_models > 1:
+        plots.append(
+            (
+                "Performance profile",
+                plot_performance_profile,
+                data,
+                {"max_factor": None, "require_validation": require_validation},
+            )
+        )
     study = (result.experiment or {}).get("study") or {}
     if study.get("type") == "scaling":
-        plots.append((result.plot_scaling, {"reference": reference}, 1))
+        plots.append(
+            (
+                "Solver scalability",
+                plot_scaling,
+                data,
+                {"reference": reference, "require_validation": require_validation},
+            )
+        )
 
-    n_panels = sum(panels for _, _, panels in plots)
-    matrix_row = (n_panels + 1) // 2
-    n_rows = matrix_row + len(matrix_plots)
+    sections = ["<h3>Plots</h3>"]
     with plt.ioff():
-        fig = plt.figure(figsize=(14, 5.6 * n_rows), layout="constrained")
-        try:
-            grid = fig.add_gridspec(n_rows, 1)
-            plot_rows = [grid[row].subgridspec(1, 2) for row in range(matrix_row)]
-            panel = 0
-            for plot, options, panels in (*plots, *matrix_plots):
-                cax = None
-                if plot in (result.plot_heat, result.plot_pairwise_wins):
-                    matrix_grid = grid[matrix_row].subgridspec(
-                        1, 2, width_ratios=(1, 0.045)
-                    )
-                    axes = [fig.add_subplot(matrix_grid[0])]
-                    cax = fig.add_subplot(matrix_grid[1])
-                    options["cax"] = cax
-                    matrix_row += 1
-                else:
-                    axes = []
-                    for index in range(panel, panel + panels):
-                        row, column = divmod(index, 2)
-                        axes.append(fig.add_subplot(plot_rows[row][column]))
-                    panel += panels
-                ax = axes if plot == result.plot_status else axes[0]
-                try:
-                    plot(**options, ax=ax, show=False)
-                except (ValueError, RuntimeError) as error:
-                    for axis in axes:
-                        fig.delaxes(axis)
-                    if cax is not None:
-                        fig.delaxes(cax)
-                    notes.append(f"{plot.__name__}: {error}")
-                else:
-                    if plot == result.plot_performance_profile:
-                        axes[0].set_title("Performance profile", loc="left")
-                    if plot in (
-                        result.plot_speedup,
-                        result.plot_performance_profile,
-                        result.plot_runtime_distribution,
-                        result.plot_status,
-                    ):
-                        for axis in axes:
-                            if axis.get_legend() is not None:
-                                axis.legend(
-                                    loc="upper center",
-                                    bbox_to_anchor=(0.5, -0.17),
-                                    ncols=2,
-                                    frameon=False,
-                                    fontsize=9,
-                                )
-            with BytesIO() as buffer:
-                fig.savefig(buffer, format="png", dpi=110)
-                source = b64encode(buffer.getvalue()).decode("ascii")
-        finally:
-            plt.close(fig)
-
-    details = "".join(f"<li>{escape(note)}</li>" for note in notes)
-    return (
-        "<h3>Plots</h3>"
-        f'<img src="data:image/png;base64,{source}" alt="Benchmark plots" '
-        'style="display:block;max-width:100%;height:auto">'
-        + (f"<ul>{details}</ul>" if details else "")
-    )
+        for label, plot, args, options in plots:
+            try:
+                fig, _ = plot(*args, **options, show=False)
+            except (ValueError, RuntimeError) as error:
+                sections.append(
+                    f"<p>{escape(label)} unavailable. {escape(str(error))}</p>"
+                )
+                continue
+            try:
+                with BytesIO() as buffer:
+                    fig.savefig(buffer, format="png", dpi=110, bbox_inches="tight")
+                    source = b64encode(buffer.getvalue()).decode("ascii")
+            finally:
+                plt.close(fig)
+            sections.append(
+                f'<img src="data:image/png;base64,{source}" alt="{escape(label)}" '
+                'style="display:block;max-width:100%;height:auto">'
+            )
+    return "".join(sections)
 
 
 def _result_dashboard(result, *, reference):
-    """Render solver comparisons and plots as HTML."""
-    import pandas as pd
-
+    """Render model rankings and their supporting plots as HTML."""
     sections = ["<h2>Benchmark dashboard</h2>"]
-    if result.rows:
-        reference = result.rows[0]["solver"] if reference is None else reference
-        summary = result.solver_summary(reference=reference).set_index("solver")
-        tables = {
-            "Execution": summary[
-                ["models_solved", "n_models", "median_runtime"]
-            ].rename(
-                columns={
-                    "models_solved": "Completed models",
-                    "n_models": "Models",
-                    "median_runtime": "Median time (s)",
-                }
-            ),
-        }
-        solvers = set(summary.index) | set((result.experiment or {}).get("solvers", {}))
-        sections.append(f"<h3>Solver results · Reference {escape(reference)}</h3>")
-        if len(solvers) > 1:
-            signs = result.paired_sign_test(reference=reference).set_index("solver")
-            wilcoxon = result.paired_wilcoxon_test(reference=reference).set_index(
-                "solver"
-            )
-            for table in (signs, wilcoxon):
-                table["p_value_holm"] = holm_adjust(table["p_value"])
-            tables["Sign test"] = signs
-            tables["Wilcoxon"] = wilcoxon
-            sections.append(
-                "<p>Sign-test wins and Wilcoxon speedups above 1× favor the reference. "
-                "Holm is applied separately within each test.</p>"
-            )
-        results = pd.concat(tables, axis=1).rename(
-            columns={
-                "wins": "Wins",
-                "losses": "Losses",
-                "ties": "Ties",
-                "missing": "Missing",
-                "n_compared": "Pairs",
-                "n_nonzero": "Nonzero",
-                "median_speedup": "Median speedup",
-                "statistic": "W",
-                "p_value": "Raw p",
-                "p_value_holm": "Holm p",
-            },
-            level=1,
-        )
-        sections.extend(
-            [
-                '<div style="overflow-x:auto">',
-                results.to_html(border=0, float_format="{:.4g}".format, na_rep="—"),
-                "</div>",
-            ]
-        )
-        sections.append(_dashboard_plots(result, reference=reference))
-    else:
+    if not result.rows:
         sections.append("<p>No benchmark trials to summarize.</p>")
+        return _DashboardHTML("".join(sections))
 
+    require_validation = _requires_validation(result.rows, result.experiment)
+    models, solvers, aggregated = _aggregate_rows(
+        result.rows, result.experiment, require_validation=require_validation
+    )
+    reference = solvers[0] if reference is None else reference
+    if reference not in solvers:
+        raise ValueError(f"Unknown reference solver: {reference!r}")
+
+    if require_validation:
+        sections.append("<p>Rankings require all repeats to pass validation.</p>")
+    else:
+        sections.append(
+            "<p>Rankings use execution times. "
+            "Elo is unavailable without validation.</p>"
+        )
+    rankings = _rank_solvers_by_model(models, solvers, aggregated)
+    sections.append(
+        _dashboard_rankings(
+            rankings, aggregated, result.experiment, reference=reference
+        )
+    )
+    sections.append(
+        _dashboard_plots(
+            result,
+            reference=reference,
+            require_validation=require_validation,
+            n_models=len(models),
+        )
+    )
     return _DashboardHTML("".join(sections))
+
+
+def _settings_key(row):
+    """Return the trial settings that must agree for a runtime comparison."""
+    return row.get("criterion", "discounted"), row.get("discount"), row.get("epsilon")
 
 
 def _aggregate_rows(rows, experiment=None, *, require_validation=False):
@@ -193,10 +214,7 @@ def _aggregate_rows(rows, experiment=None, *, require_validation=False):
         raise ValueError("No benchmark measurements available")
     models = list(dict.fromkeys(row["model"] for row in rows))
     solvers = list(dict.fromkeys(row["solver"] for row in rows))
-    settings = {
-        (row.get("criterion", "discounted"), row.get("discount"), row.get("epsilon"))
-        for row in rows
-    }
+    settings = {_settings_key(row) for row in rows}
     if len(settings) > 1:
         raise ValueError(
             "Cannot compare different criterion, discount or precision settings"
@@ -210,7 +228,9 @@ def _aggregate_rows(rows, experiment=None, *, require_validation=False):
         grouped.setdefault((row["model"], row["solver"]), []).append(row)
         by_model[row["model"]].append(row)
 
-    recorded_repeats = (experiment or {}).get("settings", {}).get("repeats")
+    experiment = experiment or {}
+    repeat_plan = experiment.get("expected_repeats")
+    recorded_repeats = experiment.get("settings", {}).get("repeats")
     if recorded_repeats is not None and (
         type(recorded_repeats) is not int or recorded_repeats < 1
     ):
@@ -223,7 +243,9 @@ def _aggregate_rows(rows, experiment=None, *, require_validation=False):
         if len(repeat_fields) > 1:
             raise ValueError(f"Inconsistent repeat fields for model {model!r}")
         has_repeats = True in repeat_fields
-        if recorded_repeats is not None:
+        if repeat_plan is not None:
+            expected = None
+        elif recorded_repeats is not None:
             expected = set(range(1, recorded_repeats + 1))
         elif has_repeats:
             # Legacy CSVs cannot prove that all intended repeats were recorded.
@@ -233,7 +255,14 @@ def _aggregate_rows(rows, experiment=None, *, require_validation=False):
 
         for solver in solvers:
             group = grouped.get((model, solver), [])
-            if has_repeats:
+            if repeat_plan is not None:
+                count = repeat_plan.get(model, {}).get(solver, 0)
+                actual = {row["repeat"] for row in group}
+                present = (
+                    len(group) == len(actual) == count
+                    and all(1 <= repeat <= count for repeat in actual)
+                )
+            elif has_repeats:
                 actual = [row["repeat"] for row in group]
                 present = len(actual) == len(set(actual)) and set(actual) == expected
             else:
@@ -263,9 +292,11 @@ def _aggregate_rows(rows, experiment=None, *, require_validation=False):
     return models, solvers, aggregated
 
 
-def _performance_ratios(rows, experiment=None):
+def _performance_ratios(rows, experiment=None, *, require_validation=False):
     """Return per-model ratios to the fastest eligible median runtime."""
-    models, solvers, aggregated = _aggregate_rows(rows, experiment)
+    models, solvers, aggregated = _aggregate_rows(
+        rows, experiment, require_validation=require_validation
+    )
     ratios = np.full((len(models), len(solvers)), np.inf)
     for i, model in enumerate(models):
         runtimes = np.array(
@@ -277,7 +308,7 @@ def _performance_ratios(rows, experiment=None):
     return models, solvers, aggregated, ratios
 
 
-def _scaling_statistics(rows, experiment, *, reference=None):
+def _scaling_statistics(rows, experiment, *, reference=None, require_validation=False):
     """Aggregate paired instance medians by actual state dimension."""
     study = (experiment or {}).get("study")
     if not isinstance(study, dict) or study.get("type") != "scaling":
@@ -287,7 +318,9 @@ def _scaling_statistics(rows, experiment, *, reference=None):
     if not instances or not sizes:
         raise ValueError("Scaling manifest has no registered models or sizes")
 
-    observed, solvers, cells = _aggregate_rows(rows, experiment)
+    observed, solvers, cells = _aggregate_rows(
+        rows, experiment, require_validation=require_validation
+    )
     selected_models = set(study.get("selected_models", instances))
     if set(observed) - selected_models or selected_models - instances.keys():
         raise ValueError(
@@ -533,11 +566,18 @@ def plot_heat(
 
 
 def plot_performance_profile(
-    results, experiment=None, *, max_factor=100, ax=None, show=True
+    results,
+    experiment=None,
+    *,
+    max_factor=100,
+    require_validation=False,
+    ax=None,
+    show=True,
 ) -> tuple:
     """Plot model-weighted Dolan-Moré runtime performance profiles.
 
     max_factor: None for an automatic limit, or a finite float greater than one.
+    require_validation: True requires all repeats to pass validation.
     ax: Matplotlib axes, or None to create a figure.
     show: True displays the figure; False only returns (figure, axes).
     """
@@ -549,7 +589,9 @@ def plot_performance_profile(
         or max_factor <= 1
     ):
         raise ValueError("max_factor must be finite and greater than one")
-    models, solvers, _, ratios = _performance_ratios(results, experiment)
+    models, solvers, _, ratios = _performance_ratios(
+        results, experiment, require_validation=require_validation
+    )
     if automatic_limit:
         last_factor = np.max(ratios, where=np.isfinite(ratios), initial=1.0)
         max_factor = max(1.05, 1 + 1.15 * (last_factor - 1))
@@ -996,11 +1038,13 @@ def plot_average_rank(
 
 def _trial_status_counts(results, experiment):
     """Count recorded trial statuses and missing slots known from the manifest."""
+    experiment = experiment or {}
     models, solvers, _ = _aggregate_rows(results, experiment)
-    models = list(dict.fromkeys([*(experiment or {}).get("models", {}), *models]))
-    solvers = list(dict.fromkeys([*(experiment or {}).get("solvers", {}), *solvers]))
+    models = list(dict.fromkeys([*experiment.get("models", {}), *models]))
+    solvers = list(dict.fromkeys([*experiment.get("solvers", {}), *solvers]))
     ordered, labels = _ordered_solver_labels(solvers, experiment)
-    repeats = (experiment or {}).get("settings", {}).get("repeats")
+    repeats = experiment.get("settings", {}).get("repeats")
+    repeat_plan = experiment.get("expected_repeats")
     has_validation = any("validation_status" in row for row in results)
     execution = {solver: Counter() for solver in ordered}
     validation = {solver: Counter() for solver in ordered}
@@ -1018,20 +1062,25 @@ def _trial_status_counts(results, experiment):
             if certificate not in {"passed", "failed", "not_run", "unavailable"}:
                 certificate = "other"
             validation[solver][certificate] += 1
-    if repeats is not None:
+    if repeats is not None or repeat_plan is not None:
         for model in models:
             for solver in ordered:
+                count = (
+                    repeats
+                    if repeat_plan is None
+                    else repeat_plan.get(model, {}).get(solver, 0)
+                )
                 group = grouped.get((model, solver), [])
-                if len(group) > repeats:
+                if len(group) > count:
                     raise ValueError(f"Too many trials for {model!r} / {solver!r}")
                 repeat_ids = [row["repeat"] for row in group if "repeat" in row]
                 if repeat_ids and (
                     len(repeat_ids) != len(group)
                     or len(set(repeat_ids)) != len(repeat_ids)
-                    or not set(repeat_ids) <= set(range(1, repeats + 1))
+                    or not set(repeat_ids) <= set(range(1, count + 1))
                 ):
                     raise ValueError(f"Invalid repeats for {model!r} / {solver!r}")
-                execution[solver]["missing"] += repeats - len(group)
+                execution[solver]["missing"] += count - len(group)
     return ordered, labels, execution, validation if has_validation else None
 
 
@@ -1119,7 +1168,11 @@ def plot_status(results, experiment=None, *, solver_labels=None, ax=None, show=T
         if entry[0] in {"success", "timeout", "error"}
         or any(counts[entry[0]] for counts in execution.values())
     ]
-    known_repeats = (experiment or {}).get("settings", {}).get("repeats") is not None
+    experiment = experiment or {}
+    known_repeats = (
+        experiment.get("settings", {}).get("repeats") is not None
+        or experiment.get("expected_repeats") is not None
+    )
     _plot_status_bars(
         axes[0],
         solvers,
@@ -1166,6 +1219,7 @@ def plot_scaling(
     x="state_dim",
     metric="runtime",
     reference=None,
+    require_validation=False,
     ax=None,
     show=True,
 ):
@@ -1174,6 +1228,7 @@ def plot_scaling(
     x: "state_dim", "action_dim" (median actions) or "nnz" (median nonzeros).
     metric: "runtime" (seconds) or "speedup" (geometric reference/solver).
     reference: solver ID; None uses the first solver in the measurements.
+    require_validation: True requires all repeats to pass validation.
     ax: Matplotlib axes, or None to create a figure.
     show: True displays the figure; False returns (figure, axes) without showing.
     """
@@ -1181,7 +1236,9 @@ def plot_scaling(
         raise ValueError("x must be 'state_dim', 'action_dim' or 'nnz'")
     if metric not in {"runtime", "speedup"}:
         raise ValueError("metric must be 'runtime' or 'speedup'")
-    stats = _scaling_statistics(results, experiment, reference=reference)
+    stats = _scaling_statistics(
+        results, experiment, reference=reference, require_validation=require_validation
+    )
     solver_names = list(dict.fromkeys(row["solver"] for row in stats))
     names, labels = _ordered_solver_labels(solver_names, experiment)
 
