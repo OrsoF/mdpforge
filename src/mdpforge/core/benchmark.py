@@ -137,6 +137,7 @@ class Benchmark:
         size: str | None = None,
         category: str | None = None,
         verbose=False,
+        **model_options: object,
     ):
         """Add catalogue or already-built MDPs by name, object, or metadata filters.
 
@@ -147,6 +148,7 @@ class Benchmark:
                 "service_operations", "asset_management", or "games_and_puzzles".
                 None leaves the category unfiltered.
             verbose: Whether to print loading progress.
+            **model_options: Constructor options for one catalogue ID, without size.
 
         Returns:
             self: Current instance for chaining.
@@ -157,13 +159,18 @@ class Benchmark:
             duplicates. Explicit IDs must match filters.
             Use `add_all_mdps()` to select the entire catalogue.
         """
+        if model_options:
+            if not isinstance(model, str):
+                raise ValueError("Model options require a single catalogue name.")
+            if size is not None:
+                raise ValueError("Model options cannot be combined with size.")
         named_group = isinstance(model, Sequence) and not isinstance(model, str)
         if named_group and (
             not model
             or any(not isinstance(name, str) or not name.strip() for name in model)
         ):
             raise ValueError("model must be a nonempty sequence of catalogue names.")
-        if named_group or size is not None or category is not None:
+        if named_group or size is not None or category is not None or model_options:
             if model is not None and not isinstance(model, str) and not named_group:
                 raise ValueError(
                     "Catalogue selections cannot be combined with built objects."
@@ -180,6 +187,7 @@ class Benchmark:
                 self._add_catalogue_model(
                     entry,
                     preset=preset,
+                    model_options=model_options,
                     grouped=named_group or model is None,
                     verbose=verbose,
                 )
@@ -282,7 +290,9 @@ class Benchmark:
             )
         raise ValueError(f"Model {model_name!r} is not registered.")
 
-    def _add_catalogue_model(self, entry, *, preset=None, grouped=False, verbose=False):
+    def _add_catalogue_model(
+        self, entry, *, preset=None, model_options=None, grouped=False, verbose=False
+    ):
         """Build a recipe; groups skip duplicates and missing dependencies."""
         name = entry["name"]
         if verbose:
@@ -291,6 +301,7 @@ class Benchmark:
         model = _load_model(
             entry,
             preset=preset,
+            model_options=model_options,
             registered=self._mdps,
             grouped=grouped,
             verbose=verbose,

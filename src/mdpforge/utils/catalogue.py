@@ -5,6 +5,7 @@ import warnings
 from collections.abc import Sequence
 from importlib import import_module
 from importlib.util import find_spec
+from inspect import signature
 
 _MODEL_CATEGORIES = (
     "abstract",
@@ -177,7 +178,14 @@ def _select_models(names=None, *, size=None, category=None, catalogue=None):
 
 
 def _load_model(
-    entry, *, preset=None, registered=(), grouped=False, verbose=False, catalogue=None
+    entry,
+    *,
+    preset=None,
+    model_options=None,
+    registered=(),
+    grouped=False,
+    verbose=False,
+    catalogue=None,
 ):
     """Build a catalogue model, optionally skipping duplicates or missing dependencies."""
     if catalogue is None:
@@ -191,10 +199,17 @@ def _load_model(
             return None
         raise ValueError(message)
     try:
-        options = dict(preset["parameters"]) if preset is not None else {}
+        model_type = import_module(f"{catalogue.__name__}.{name}").Model
+        options = model_options or {}
         if preset is not None:
+            options = dict(preset["parameters"])
             options["state_dim"] = preset["requested_state_dim"]
-        model = import_module(f"{catalogue.__name__}.{name}").Model(**options)
+        elif model_options:
+            try:
+                signature(model_type).bind(**model_options)
+            except TypeError as exc:
+                raise TypeError(f"Invalid options for model {name!r}: {exc}") from exc
+        model = model_type(**options)
         if any(existing.name == model.name for existing in registered):
             if grouped:
                 if verbose:

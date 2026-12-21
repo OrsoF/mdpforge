@@ -33,6 +33,7 @@ class Solver:
         switch_to_vi_ratio=0.5,
         max_agg_iter=100_000,
         max_eval_iter=100_000,
+        verbose: bool = False,
     ):
         """Configure undiscounted Q-value aggregation.
 
@@ -42,6 +43,7 @@ class Solver:
         max_agg_iter: int > 0; aggregation batch budget.
         max_eval_iter: int > 0; full-state VI budget.
         switch_to_vi_ratio: float in (0, 1]; region fraction triggering VI.
+        verbose: bool; print aggregation progress and the reason for switching to VI.
         """
         validate_aggregation_options(
             final_precision=final_precision,
@@ -59,6 +61,7 @@ class Solver:
         self.max_agg_iter = max_agg_iter
         self.max_eval_iter = max_eval_iter
         self.switch_to_vi_ratio = switch_to_vi_ratio
+        self.verbose = verbose
         self.partition = terminal_partition(model, terminal)
         self.name = __name__.rsplit(".", 1)[-1]
 
@@ -66,8 +69,13 @@ class Solver:
         """Start at zero and stop when the full Bellman residual is small."""
         partition = self.partition
         contracted_q = np.zeros((partition.n_regions, self.model.action_dim))
-        for _ in range(self.max_agg_iter):
-            if partition.n_regions > self.switch_to_vi_ratio * self.model.state_dim:
+        if self.verbose:
+            self._print_header()
+        for iteration in range(1, self.max_agg_iter + 1):
+            n_regions = partition.n_regions
+            if n_regions > self.switch_to_vi_ratio * self.model.state_dim:
+                if self.verbose:
+                    self._print_switch(n_regions, "Region threshold exceeded")
                 return full_value_iteration(
                     self.model,
                     (partition.phi @ contracted_q).max(axis=1),
@@ -76,7 +84,7 @@ class Solver:
                 )
 
             transition, reward = partition.compute_agg_trans_reward_q()
-            for _ in range(self.max_projected_iter):
+            for projected in range(1, self.max_projected_iter + 1):
                 next_q = projected_optimal_q_bellman_operator(
                     self.model, 1.0, contracted_q, transition, reward
                 )
@@ -94,12 +102,24 @@ class Solver:
             greedy_q = bellman_operator(self.model, value, 1.0)
             if not np.isfinite(greedy_q).all():
                 raise RuntimeError("AGGQVI stopped: non-finite values")
-            if np.max(np.abs(greedy_q.max(axis=1) - value)) <= self.final_precision:
+            residual = np.max(np.abs(greedy_q.max(axis=1) - value))
+            if self.verbose:
+                self._print_iteration(
+                    iteration, n_regions, projected, variation, residual
+                )
+            if residual <= self.final_precision:
+                if self.verbose:
+                    print(
+                        f"Converged | Iteration {iteration} | {n_regions:,} regions "
+                        f"| Residual: {residual:.2e}"
+                    )
                 return SolveResult(
                     value, greedy_q.argmax(axis=1), validation_method="residual"
                 )
 
             if not refine_partition(partition, q_value, self.final_precision):
+                if self.verbose:
+                    self._print_switch(n_regions, "No further refinement")
                 return full_value_iteration(
                     self.model,
                     value,
@@ -108,3 +128,32 @@ class Solver:
                 )
             contracted_q = partition.weights @ q_value
         raise RuntimeError("AGGQVI stopped: max_agg_iter reached")
+
+    def _print_header(self):
+        threshold = int(self.switch_to_vi_ratio * self.model.state_dim)
+        print("AGGQVI | Total reward")
+        print(
+            f"States: {self.model.state_dim:,} | Actions: {self.model.action_dim:,} "
+            f"| Precision: {self.final_precision:.2e}"
+        )
+        print(
+            f"Switch to VI above {threshold:,} regions ({self.switch_to_vi_ratio:.2%})"
+        )
+
+    def _print_iteration(self, iteration, n_regions, projected, variation, residual):
+        if iteration == 1:
+            header = (
+                f"{'Iter':>6} {'Regions':>12} {'Ratio':>9} {'Projected':>11} "
+                f"{'Variation':>12} {'Residual':>12}"
+            )
+            print(header)
+            print("-" * len(header))
+        ratio = n_regions / self.model.state_dim
+        print(
+            f"{iteration:6} {n_regions:12,} {ratio:9.2%} {projected:11} "
+            f"{variation:12.2e} {residual:12.2e}"
+        )
+
+    def _print_switch(self, n_regions, reason):
+        ratio = n_regions / self.model.state_dim
+        print(f"Switching to VI | {n_regions:,} regions ({ratio:.2%}) | {reason}")
