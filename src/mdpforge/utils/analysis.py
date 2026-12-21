@@ -258,9 +258,8 @@ def _aggregate_rows(rows, experiment=None, *, require_validation=False):
             if repeat_plan is not None:
                 count = repeat_plan.get(model, {}).get(solver, 0)
                 actual = {row["repeat"] for row in group}
-                present = (
-                    len(group) == len(actual) == count
-                    and all(1 <= repeat <= count for repeat in actual)
+                present = len(group) == len(actual) == count and all(
+                    1 <= repeat <= count for repeat in actual
                 )
             elif has_repeats:
                 actual = [row["repeat"] for row in group]

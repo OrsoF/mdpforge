@@ -260,7 +260,9 @@ class BenchmarkResult:
             "sources": [result.experiment for result in results],
         }
         study = sources[0].get("study")
-        if study is not None and all(source.get("study") == study for source in sources):
+        if study is not None and all(
+            source.get("study") == study for source in sources
+        ):
             experiment["study"] = study
         return cls(rows=rows, experiment=deepcopy(experiment))
 
