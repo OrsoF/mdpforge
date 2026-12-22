@@ -32,23 +32,32 @@ class Model(TopologyMDP):
         seed: int = 0,
         goal_fraction: float = 0.05,
     ):
-        if state_dim < 4 or state_dim & (state_dim - 1):
-            raise ValueError("Kronecker state_dim must be a power of two >= 4")
+        if (
+            isinstance(state_dim, bool)
+            or not isinstance(state_dim, (int, np.integer))
+            or state_dim < 1
+        ):
+            raise ValueError("state_dim must be a positive integer")
         if (
             isinstance(out_degree, bool)
             or not isinstance(out_degree, int)
             or out_degree < 1
         ):
             raise ValueError("out_degree must be a positive integer")
+        requested_state_dim = int(state_dim)
+        lower = 1 << (requested_state_dim.bit_length() - 1)
+        upper = 2 * lower
+        nearest = min((lower, upper), key=lambda size: abs(size - requested_state_dim))
         self.out_degree = out_degree
         super().__init__(
-            state_dim,
+            max(4, nearest),
             action_dim,
             seed=seed,
             slug="kronecker_total",
             parameters=(out_degree,),
             goal_fraction=goal_fraction,
         )
+        self.requested_state_dim = requested_state_dim
 
     def _build_model(self):
         super()._build_model()

@@ -374,7 +374,7 @@ class BenchmarkResult:
             [aggregated[model, solver] for model in models for solver in solvers]
         )
 
-    def show_best_model(self) -> None:
+    def show_best_solver(self) -> None:
         """Print the best solver and its options per MDP, ranked by median runtime."""
         if not self.rows:
             print("No benchmark measurements available.")

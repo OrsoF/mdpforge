@@ -183,11 +183,12 @@ def _load_model(
     preset=None,
     model_options=None,
     registered=(),
+    reuse_existing=False,
     grouped=False,
     verbose=False,
     catalogue=None,
 ):
-    """Build a catalogue model, optionally skipping duplicates or missing dependencies."""
+    """Build a catalogue model or reuse a matching registered instance."""
     if catalogue is None:
         from mdpforge.models import discounted as catalogue
 
@@ -210,7 +211,10 @@ def _load_model(
             except TypeError as exc:
                 raise TypeError(f"Invalid options for model {name!r}: {exc}") from exc
         model = model_type(**options)
-        if any(existing.name == model.name for existing in registered):
+        existing = next((mdp for mdp in registered if mdp.name == model.name), None)
+        if existing is not None:
+            if reuse_existing and type(existing) is model_type:
+                return existing
             if grouped:
                 if verbose:
                     print(

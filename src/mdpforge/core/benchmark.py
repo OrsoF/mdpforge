@@ -124,14 +124,20 @@ class Benchmark:
         self._mdps: list[MDP] = []
         self._solvers = {}  # unique key -> (solver class/function, options)
         self._custom_validation_methods: dict[str, str] = {}
+        self._solver_mdp_pairs: dict[str, dict[str, None]] | None = None
 
     def display(self) -> None:
         """Print the current benchmark configuration and pairs per repeat."""
         model_count = len(self._mdps)
         solver_count = len(self._solvers)
+        pair_count = (
+            model_count * solver_count
+            if self._solver_mdp_pairs is None
+            else sum(map(len, self._solver_mdp_pairs.values()))
+        )
         lines = [
             f"{type(self).__name__} ({self.criterion})",
-            f"Model/solver pairs per repeat = {model_count * solver_count}",
+            f"Model/solver pairs per repeat = {pair_count}",
             "",
             f"Models ({model_count})",
         ]
@@ -160,13 +166,17 @@ class Benchmark:
         models: True removes all registered MDPs; False keeps them.
         solvers: True removes all solvers; False keeps them and their options.
 
-        Return self for chaining. Cached models and exported files are kept.
+        Reset both to restore the default of running all combinations.
         """
         if models:
             self._mdps.clear()
         if solvers:
             self._solvers.clear()
             self._custom_validation_methods.clear()
+        if models and solvers:
+            self._solver_mdp_pairs = None
+        elif (models or solvers) and self._solver_mdp_pairs is not None:
+            self._solver_mdp_pairs.clear()
         return self
 
     def add_mdp(
@@ -307,20 +317,20 @@ class Benchmark:
         """
         if not isinstance(model_name, str) or not model_name.strip():
             raise ValueError("model_name must be a nonempty string")
-        for index, model in enumerate(self._mdps):
-            if model.name == model_name:
-                del self._mdps[index]
-                return self
         matches = [
-            index
-            for index, model in enumerate(self._mdps)
-            if (
-                type(model).__module__
-                == f"{self._model_catalogue().__name__}.{model_name}"
-            )
+            index for index, model in enumerate(self._mdps) if model.name == model_name
         ]
+        if not matches:
+            module_name = f"{self._model_catalogue().__name__}.{model_name}"
+            matches = [
+                index
+                for index, model in enumerate(self._mdps)
+                if type(model).__module__ == module_name
+            ]
         if len(matches) == 1:
-            del self._mdps[matches[0]]
+            model = self._mdps.pop(matches[0])
+            if self._solver_mdp_pairs is not None:
+                self._solver_mdp_pairs.pop(model.name, None)
             return self
         if matches:
             raise ValueError(
@@ -358,22 +368,29 @@ class Benchmark:
         return self
 
     def add_all_mdps(
-        self, *, size: str | None = "small", limit: int | None = None, verbose: int = 0
+        self,
+        *,
+        size: str | None = "small",
+        start: int = 0,
+        limit: int | None = None,
+        verbose: int = 0,
     ):
         """Add catalogue MDPs for an optional size preset; return self.
 
         size: "tiny", "small", "medium" or "large"; None uses recipe defaults.
-        limit: None selects all; nonnegative integer selects the first available recipes.
+        start: Nonnegative index of the first recipe in the filtered catalogue.
+        limit: Exclusive nonnegative end index, or None through the end.
         verbose: 0 (False) is silent, 1 (True) updates one line, 2 prints details.
         Unavailable sizes, duplicates and missing dependencies are skipped.
         """
+        if type(start) is not int or start < 0:
+            raise ValueError("start must be a nonnegative integer")
         if limit is not None and (type(limit) is not int or limit < 0):
             raise ValueError("limit must be a nonnegative integer or None")
         if not isinstance(verbose, int) or verbose not in (0, 1, 2):
             raise ValueError("verbose must be 0 (False), 1 (True), or 2")
         entries = self._model_catalogue().list_models(size=size, available=True)
-        if limit is not None:
-            entries = entries[:limit]
+        entries = entries[start:limit]
         total = len(entries)
         initial_count = len(self._mdps)
         progress_width = 0
@@ -381,7 +398,7 @@ class Benchmark:
             print(f"Loading {total} catalogue MDPs (size={size!r})", flush=True)
         for completed, entry in enumerate(entries):
             if verbose:
-                start = perf_counter()
+                started_at = perf_counter()
                 message = (
                     f"{completed}/{total} ({100 * completed // total}%)"
                     f" | loading {entry['name']!r}..."
@@ -406,7 +423,8 @@ class Benchmark:
                 done = completed + 1
                 message = (
                     f"{done}/{total} ({100 * done // total}%)"
-                    f" | {status} {entry['name']!r} in {perf_counter() - start:.3f} s"
+                    f" | {status} {entry['name']!r}"
+                    f" in {perf_counter() - started_at:.3f} s"
                 )
                 if verbose == 1:
                     progress_width = max(progress_width, len(message))
@@ -498,6 +516,57 @@ class Benchmark:
         """Return the solver catalogue selected by this benchmark."""
         return _SOLVER_CATALOGUES[self.criterion]
 
+    def add_solver_mdp(
+        self,
+        solver: str,
+        mdp: str,
+        *,
+        size: str | None = None,
+        solver_options: Mapping[str, object] | None = None,
+    ):
+        """Register a pair and restrict run() to the explicitly registered pairs.
+
+        solver: Catalogue solver ID.
+        mdp: Catalogue model ID.
+        size: "tiny", "small", "medium", "large", or None for model defaults.
+        solver_options: Mapping of constructor options, or None for defaults.
+        """
+        if not isinstance(solver, str) or not solver.strip():
+            raise ValueError("solver must be a nonempty catalogue ID")
+        if not isinstance(mdp, str) or not mdp.strip():
+            raise ValueError("mdp must be a nonempty catalogue ID")
+        if solver_options is not None and (
+            not isinstance(solver_options, Mapping)
+            or any(
+                not isinstance(key, str) or not key.strip() for key in solver_options
+            )
+        ):
+            raise ValueError("solver_options must map option names to values")
+
+        (options,) = _solver_configurations(dict(solver_options or {}), None)
+        constructor = self._load_catalogue_solver(solver)
+        registry = self._solvers.copy()
+        solver_name = self._register_solver(
+            solver, constructor, options, registry=registry, skip_existing=True
+        )
+
+        catalogue = self._model_catalogue()
+        (entry,) = _select_models([mdp], size=size, catalogue=catalogue)
+        model = _load_model(
+            entry,
+            preset=entry["sizes"][size] if size is not None else None,
+            registered=self._mdps,
+            reuse_existing=True,
+            catalogue=catalogue,
+        )
+        if not any(existing is model for existing in self._mdps):
+            self.add_mdp(model)
+        self._solvers[solver_name] = registry[solver_name]
+        if self._solver_mdp_pairs is None:
+            self._solver_mdp_pairs = {}
+        self._solver_mdp_pairs.setdefault(model.name, {})[solver_name] = None
+        return self
+
     def add_solver(
         self,
         solver_name: str | None = None,
@@ -571,28 +640,7 @@ class Benchmark:
                 skip_existing=param_grid is None,
             )
         if solve_function is None:
-            catalogue = {
-                entry["name"]: entry
-                for entry in self._solver_catalogue().list_solvers()
-            }
-            if solver_name not in catalogue:
-                raise ValueError(
-                    f"Unknown solver {solver_name!r}. Available solvers: "
-                    + ", ".join(sorted(catalogue))
-                )
-            if filtered and solver_name not in {
-                entry["name"]
-                for entry in self._solver_catalogue().list_solvers(**filters)
-            }:
-                raise ValueError(
-                    f"Solver {solver_name!r} does not match the requested "
-                    "metadata filters"
-                )
-            solve_function = _load_solver(
-                solver_name,
-                backend=catalogue[solver_name]["backend"],
-                catalogue=self._solver_catalogue(),
-            )
+            solve_function = self._load_catalogue_solver(solver_name, **filters)
         registry = self._solvers if param_grid is None else self._solvers.copy()
         registered_names = [
             self._register_solver(
@@ -611,6 +659,24 @@ class Benchmark:
                 dict.fromkeys(registered_names, validation_method)
             )
         return self
+
+    def _load_catalogue_solver(self, name, *, family=None, backend=None):
+        """Resolve one solver from the catalogue for this criterion."""
+        catalogue = self._solver_catalogue()
+        entries = {entry["name"]: entry for entry in catalogue.list_solvers()}
+        if name not in entries:
+            raise ValueError(
+                f"Unknown solver {name!r}. Available solvers: "
+                + ", ".join(sorted(entries))
+            )
+        if (family is not None or backend is not None) and name not in {
+            entry["name"]
+            for entry in catalogue.list_solvers(family=family, backend=backend)
+        }:
+            raise ValueError(
+                f"Solver {name!r} does not match the requested metadata filters"
+            )
+        return _load_solver(name, backend=entries[name]["backend"], catalogue=catalogue)
 
     def _register_solver(
         self,
@@ -636,7 +702,7 @@ class Benchmark:
             for registered_name, (existing, previous_options) in registry.items():
                 if existing is constructor and _same_options(previous_options, options):
                     if skip_existing:
-                        return
+                        return registered_name
                     raise ValueError(
                         f"A solver named {registered_name!r} is already registered."
                     )
@@ -662,6 +728,9 @@ class Benchmark:
             raise ValueError(f"Solver {solver_name!r} is not registered.")
         del self._solvers[solver_name]
         self._custom_validation_methods.pop(solver_name, None)
+        if self._solver_mdp_pairs is not None:
+            for solver_names in self._solver_mdp_pairs.values():
+                solver_names.pop(solver_name, None)
         return self
 
     def _add_solver_group(self, entries, configurations, *, skip_existing=True):
@@ -720,7 +789,10 @@ class Benchmark:
         timeout=60,
         validate=True,
     ) -> BenchmarkResult:
-        """Run each MDP/solver pair and return an independent BenchmarkResult.
+        """Run the selected MDP/solver pairs and return an independent BenchmarkResult.
+
+        Use the pairs from add_solver_mdp() when provided. Otherwise, each
+        registered solver runs on each registered MDP.
 
         ``precision`` is passed to each solver. All failures are recorded rather
         than interrupting the remaining comparisons.
@@ -788,12 +860,31 @@ class Benchmark:
         if not self._solvers:
             raise ValueError("No solver registered; call add_solver() first")
 
+        models = self._mdps
+        solvers = self._solvers
+        if self._solver_mdp_pairs is None:
+            solvers_by_model = dict.fromkeys((model.name for model in models), solvers)
+        else:
+            solvers_by_model = {
+                model_name: {name: solvers[name] for name in solver_names}
+                for model_name, solver_names in self._solver_mdp_pairs.items()
+                if solver_names
+            }
+            if not solvers_by_model:
+                raise ValueError("No pair registered; call add_solver_mdp() first")
+            models = [model for model in models if model.name in solvers_by_model]
+            solvers = {
+                name: configuration
+                for model_solvers in solvers_by_model.values()
+                for name, configuration in model_solvers.items()
+            }
+
         rows = []
         numpy_state, random_state = np.random.get_state(), random.getstate()
         progress_line_open = False
         try:
             if verbose == 1:
-                total_trials = len(self._mdps) * len(self._solvers) * repeats
+                total_trials = sum(map(len, solvers_by_model.values())) * repeats
                 execution_counts = Counter()
                 validation_counts = Counter()
                 validation_mode = "enabled" if validate else "disabled"
@@ -805,19 +896,29 @@ class Benchmark:
                 print(message, end="", flush=True)
                 progress_line_open = True
             experiment = capture_experiment(
-                self._mdps,
-                self._solvers,
+                models,
+                solvers,
                 discount,
                 precision,
                 repeats,
                 seed,
                 timeout=timeout,
                 validate=validate,
-                validation_methods=self._custom_validation_methods,
+                validation_methods={
+                    name: method
+                    for name, method in self._custom_validation_methods.items()
+                    if name in solvers
+                },
                 criterion=self.criterion,
             )
-            for model in self._mdps:
-                for solver_name, (constructor, kwargs) in self._solvers.items():
+            if self._solver_mdp_pairs is not None:
+                experiment["expected_repeats"] = {
+                    name: dict.fromkeys(model_solvers, repeats)
+                    for name, model_solvers in solvers_by_model.items()
+                }
+            for model in models:
+                model_solvers = solvers_by_model[model.name]
+                for solver_name, (constructor, kwargs) in model_solvers.items():
                     for repeat in range(repeats):
                         if verbose:
                             trial_label = (
@@ -939,17 +1040,21 @@ class Benchmark:
                                 message += f" — {validation_error}"
                             print(message, flush=True)
                         elif verbose == 1:
+                            execution_counts[status] += 1
+                            validation_counts[validation_status] += 1
+                            failure_message = None
                             if status != "success":
-                                print(
-                                    f"Execution {status} | {trial_label} | {error}",
-                                    flush=True,
+                                failure_message = (
+                                    f"Execution {status} | {trial_label} | {error}"
                                 )
                             elif validation_status == "failed":
-                                print(
+                                failure_message = (
                                     f"Validation failed | {trial_label}"
-                                    f" | {validation_error}",
-                                    flush=True,
+                                    f" | {validation_error}"
                                 )
+                            if failure_message is not None:
+                                print(f"\n{failure_message}", flush=True)
+                                progress_line_open = False
                             completed = len(rows)
                             if completed < total_trials:
                                 percent = 100 * completed // total_trials
@@ -958,11 +1063,18 @@ class Benchmark:
                                     f" | {execution_counts['timeout']} timeouts"
                                 )
                                 if validate:
-                                    message += f" | {validation_counts['failed']} validation failures"
+                                    message += (
+                                        f" | {validation_counts['failed']}"
+                                        " validation failures"
+                                    )
                                 progress_width = max(progress_width, len(message))
+                                prefix = "\r" if progress_line_open else ""
                                 print(
-                                    f"\r{message:<{progress_width}}", end="", flush=True
+                                    f"{prefix}{message:<{progress_width}}",
+                                    end="",
+                                    flush=True,
                                 )
+                                progress_line_open = True
             if verbose == 1:
                 message = (
                     f"100% | Benchmark finished | {total_trials} trials"
@@ -977,7 +1089,8 @@ class Benchmark:
                         f" {validation_counts['not_run']} not run"
                     )
                 progress_width = max(progress_width, len(message))
-                print(f"\r{message:<{progress_width}}", flush=True)
+                prefix = "\r" if progress_line_open else ""
+                print(f"{prefix}{message:<{progress_width}}", flush=True)
                 progress_line_open = False
         finally:
             np.random.set_state(numpy_state)
