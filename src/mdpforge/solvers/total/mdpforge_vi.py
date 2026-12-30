@@ -1,3 +1,6 @@
+# Foundational reference: "A Markovian Decision Process", Richard Bellman,
+# Journal of Mathematics and Mechanics, 1957.
+
 """Synchronous value iteration for total-reward MDPs."""
 
 import numpy as np

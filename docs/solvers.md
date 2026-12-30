@@ -126,7 +126,6 @@ The stochastic shortest-path (SSP) entries below require strictly negative rewar
 | --- | --- | --- | --- | --- |
 | [`mdpforge_vi`](../src/mdpforge/solvers/total/mdpforge_vi.py) | MDPForge | Synchronous undiscounted VI from zero values. | Bellman variation ≤ ε. | Local implementation |
 | [`mdpforge_gsvi`](../src/mdpforge/solvers/total/mdpforge_gsvi.py) | MDPForge | In-place GS sweeps from zero values. | Full residual ≤ ε. | Local implementation |
-| [`mdpforge_gs_vi`](../src/mdpforge/solvers/total/mdpforge_gs_vi.py) | MDPForge | In-place GS updates of an upper value bound for SSPs. | Maximum SSP bound gap ≤ ε. | Local SSP implementation |
 | [`mdpforge_tvi`](../src/mdpforge/solvers/total/mdpforge_tvi.py) | MDPForge | Strongly connected components solved in dependency order; singleton self-loops handled directly. | Local VI tolerances and final full residual check. | Dai, Mausam, Weld and Goldsmith (JAIR 2011), Algorithm 2 adaptation |
 | [`mdpforge_ftvi`](../src/mdpforge/solvers/total/mdpforge_ftvi.py) | MDPForge | Bound-certified action elimination then TVI over all states; falls back to TVI without uniform absorption bounds. | Final full residual check after pruning. | Dai et al. (JAIR 2011), Algorithm 3 adaptation |
 | [`mdpforge_lrtdp`](../src/mdpforge/solvers/total/mdpforge_lrtdp.py) | MDPForge | Sampled greedy trials with labels for locally solved states in SSPs. | Maximum SSP bound gap ≤ ε. | Bonet and Geffner (2003), adaptation |

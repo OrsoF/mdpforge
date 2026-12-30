@@ -1,3 +1,7 @@
+# Method reference (discounted case): "Modified Policy Iteration Algorithms
+# for Discounted Markov Decision Problems", Martin L. Puterman and Moon Chirl
+# Shin, Management Science, 1978.
+
 """Total-reward MPI · Marmote through Marmote's public API."""
 
 import numpy as np

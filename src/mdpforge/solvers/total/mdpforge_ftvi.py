@@ -1,3 +1,7 @@
+# Method reference: "Topological Value Iteration Algorithms", Peng Dai,
+# Mausam, Daniel S. Weld, and Judy Goldsmith, Journal of Artificial
+# Intelligence Research, 2011, Algorithm 3.
+
 """Focused Topological Value Iteration for undiscounted total reward.
 
 Certified action elimination: if r(s,a)+P_a U < L(s), action a is strictly

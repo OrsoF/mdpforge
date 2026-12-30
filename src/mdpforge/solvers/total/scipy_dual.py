@@ -1,3 +1,7 @@
+# Occupation-measure reference: "Constrained Markov Decision Processes with
+# Total Cost Criteria: Occupation Measures and Primal LP", Eitan Altman,
+# Mathematical Methods of Operations Research, 1996.
+
 """Total-reward occupancy-measure dual linear program using SciPy/HiGHS."""
 
 import numpy as np

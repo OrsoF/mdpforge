@@ -1,3 +1,7 @@
+# Method reference: "Topological Value Iteration Algorithms", Peng Dai,
+# Mausam, Daniel S. Weld, and Judy Goldsmith, Journal of Artificial
+# Intelligence Research, 2011, Algorithm 2.
+
 """Topological Value Iteration for undiscounted total reward.
 
 Dai, Mausam, Weld and Goldsmith, JAIR 42 (2011). SCCs are resolved in

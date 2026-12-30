@@ -1,3 +1,6 @@
+# Foundational reference: "A Markovian Decision Process", Richard Bellman,
+# Journal of Mathematics and Mechanics, 1957.
+
 """Marmote value iteration for absorbing total-reward MDPs."""
 
 import numpy as np

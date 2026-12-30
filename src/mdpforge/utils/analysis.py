@@ -1,9 +1,8 @@
 """Aggregate and plot benchmark measurements with optional Matplotlib."""
 
-from base64 import b64encode
 from collections import Counter
 from html import escape
-from io import BytesIO
+from io import StringIO
 
 import numpy as np
 
@@ -33,6 +32,54 @@ class _DashboardHTML(str):
 
     def _repr_html_(self):
         return str(self)
+
+
+_DASHBOARD_STYLE = """
+<style>
+.mdpforge-dashboard {
+    color: var(--vscode-editor-foreground, var(--jp-ui-font-color1, inherit));
+    max-width: 72rem;
+}
+.mdpforge-dashboard h2 { margin: 0 0 1rem; }
+.mdpforge-dashboard h3 { margin: 0 0 .6rem; }
+.mdpforge-dashboard .comparison { overflow-x: auto; }
+.mdpforge-dashboard .comparison table {
+    width: 100%;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+.mdpforge-dashboard .comparison :is(th, td) {
+    padding: .55rem .75rem;
+    text-align: left;
+}
+.mdpforge-dashboard .comparison td:first-child {
+    font-size: 1.2em;
+    font-weight: 650;
+    white-space: nowrap;
+}
+.mdpforge-dashboard .trial-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    margin: 0 0 1rem;
+    padding: .65rem .85rem;
+    border-radius: .4rem;
+    background: var(--vscode-editor-inactiveSelectionBackground,
+                    var(--jp-layout-color2, color-mix(in srgb, currentColor 7%, transparent)));
+}
+.mdpforge-dashboard details {
+    border-top: 1px solid var(--vscode-widget-border, var(--jp-border-color2, currentColor));
+    padding: .65rem 0;
+}
+.mdpforge-dashboard summary { cursor: pointer; font-weight: 600; }
+.mdpforge-dashboard svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: .65rem 0;
+}
+</style>
+"""
 
 
 def _requires_validation(rows, experiment):
@@ -69,15 +116,16 @@ def _dashboard_rankings(rankings, aggregated, experiment, *, reference):
     import pandas as pd
 
     limit = 5 if len(rankings) == 1 else 1
+    median_column = "Median time (ms)"
     speedup_column = f"Speedup vs {reference}"
     records = []
     for model, ranked in rankings.items():
         if not ranked:
             records.append(
                 {
+                    median_column: np.nan,
                     "MDP": model,
                     "Solver": "No eligible solver",
-                    "Median time (s)": np.nan,
                     "Gap to second": np.nan,
                     speedup_column: np.nan,
                 }
@@ -94,9 +142,9 @@ def _dashboard_rankings(rankings, aggregated, experiment, *, reference):
             )
             records.append(
                 {
+                    median_column: 1000 * runtime,
                     "MDP": model,
                     "Solver": _solver_description(record["solver"], experiment),
-                    "Median time (s)": runtime,
                     "Gap to second": gap,
                     speedup_column: reference_time / runtime,
                 }
@@ -110,17 +158,82 @@ def _dashboard_rankings(rankings, aggregated, experiment, *, reference):
         float_format="{:.4g}".format,
         formatters={"Gap to second": "{:.1%}".format, speedup_column: "{:.3g}×".format},
     )
-    return f'<h3>{heading}</h3><div style="overflow-x:auto">{table}</div>'
+    return f'<h3>{heading}</h3><div class="comparison">{table}</div>'
 
 
-def _dashboard_plots(result, *, reference, require_validation, n_models):
-    """Render the default status, comparison and scaling plots as separate images."""
+def _dashboard_status(result, *, require_validation):
+    """Summarize execution and validation, with details for exceptional trials."""
+    try:
+        _, _, execution, validation = _trial_status_counts(
+            result.rows, result.experiment
+        )
+    except ValueError as error:
+        return f"<p>Trial status unavailable. {escape(str(error))}</p>", False
+
+    completed = sum(counts["success"] for counts in execution.values())
+    total = sum(sum(counts.values()) for counts in execution.values())
+    experiment = result.experiment or {}
+    settings = experiment.get("settings", {})
+    expected = (
+        settings.get("repeats") is not None
+        or experiment.get("expected_repeats") is not None
+    )
+    denominator = "expected" if expected else "recorded"
+    execution_summary = (
+        f"<strong>{completed}/{total}</strong> {denominator} trials completed"
+    )
+    passed = sum(counts["passed"] for counts in (validation or {}).values())
+    if settings.get("validate") is False:
+        validation_summary = "Validation disabled"
+    elif validation is None:
+        validation_summary = "Validation status unavailable"
+    elif not completed:
+        validation_summary = "No completed trials to validate"
+    else:
+        validation_summary = (
+            f"<strong>{passed}/{completed}</strong> completed trials passed validation"
+        )
+
+    summary = (
+        '<div class="trial-summary">'
+        f"<span>{execution_summary}</span><span>{validation_summary}</span></div>"
+    )
+    return summary, completed < total or (require_validation and passed < completed)
+
+
+def _dashboard_svg(fig, label):
+    """Render a transparent SVG with labels that inherit the notebook's text color."""
+    from matplotlib.text import Annotation, Text
+
+    ink = "#010203"
+    for label_artist in fig.findobj(match=Text):
+        if not isinstance(label_artist, Annotation):
+            label_artist.set_color(ink)
+    for ax in fig.axes:
+        ax.tick_params(which="both", color=ink)
+        for spine in ax.spines.values():
+            spine.set_color(ink)
+        for line in [*ax.get_xgridlines(), *ax.get_ygridlines()]:
+            line.set_color(ink)
+            line.set_alpha(0.2)
+
+    with StringIO() as buffer:
+        fig.savefig(buffer, format="svg", transparent=True, bbox_inches="tight")
+        svg = buffer.getvalue()
+    svg = svg[svg.index("<svg") :].replace(ink, "currentColor")
+    return svg.replace("<svg ", f'<svg role="img" aria-label="{escape(label)}" ', 1)
+
+
+def _dashboard_plots(result, *, reference, require_validation, n_models, show_status):
+    """Render supporting plots, folding status details and solver ratings."""
     import matplotlib.pyplot as plt
 
     data = (result.rows, result.experiment)
-    plots = [("Trial status", result.plot_status, (), {})]
+    plots = []
+    if show_status:
+        plots.append(("Trial status details", result.plot_status, (), {}, True))
     if require_validation:
-        plots.append(("Elo", result.plot_elo, (), {}))
+        plots.append(("Elo ratings", result.plot_elo, (), {}, True))
     if n_models > 1:
         plots.append(
             (
@@ -128,6 +241,7 @@ def _dashboard_plots(result, *, reference, require_validation, n_models):
                 plot_performance_profile,
                 data,
                 {"max_factor": None, "require_validation": require_validation},
+                False,
             )
         )
     study = (result.experiment or {}).get("study") or {}
@@ -138,38 +252,40 @@ def _dashboard_plots(result, *, reference, require_validation, n_models):
                 plot_scaling,
                 data,
                 {"reference": reference, "require_validation": require_validation},
+                False,
             )
         )
 
-    sections = ["<h3>Plots</h3>"]
+    sections = []
     with plt.ioff():
-        for label, plot, args, options in plots:
+        for label, plot, args, options, collapsed in plots:
             try:
                 fig, _ = plot(*args, **options, show=False)
             except (ValueError, RuntimeError) as error:
-                sections.append(
-                    f"<p>{escape(label)} unavailable. {escape(str(error))}</p>"
+                content = f"<p>{escape(label)} unavailable. {escape(str(error))}</p>"
+            else:
+                try:
+                    content = _dashboard_svg(fig, label)
+                finally:
+                    plt.close(fig)
+            if collapsed:
+                content = (
+                    f"<details><summary>{escape(label)}</summary>{content}</details>"
                 )
-                continue
-            try:
-                with BytesIO() as buffer:
-                    fig.savefig(buffer, format="png", dpi=110, bbox_inches="tight")
-                    source = b64encode(buffer.getvalue()).decode("ascii")
-            finally:
-                plt.close(fig)
-            sections.append(
-                f'<img src="data:image/png;base64,{source}" alt="{escape(label)}" '
-                'style="display:block;max-width:100%;height:auto">'
-            )
+            sections.append(content)
     return "".join(sections)
 
 
 def _result_dashboard(result, *, reference):
     """Render model rankings and their supporting plots as HTML."""
-    sections = ["<h2>Benchmark dashboard</h2>"]
+    sections = [
+        _DASHBOARD_STYLE,
+        '<section class="mdpforge-dashboard">',
+        "<h2>Benchmark dashboard</h2>",
+    ]
     if not result.rows:
         sections.append("<p>No benchmark trials to summarize.</p>")
-        return _DashboardHTML("".join(sections))
+        return _DashboardHTML("".join([*sections, "</section>"]))
 
     require_validation = _requires_validation(result.rows, result.experiment)
     models, solvers, aggregated = _aggregate_rows(
@@ -179,27 +295,28 @@ def _result_dashboard(result, *, reference):
     if reference not in solvers:
         raise ValueError(f"Unknown reference solver: {reference!r}")
 
-    if require_validation:
-        sections.append("<p>Rankings require all repeats to pass validation.</p>")
-    else:
-        sections.append(
-            "<p>Rankings use execution times. "
-            "Elo is unavailable without validation.</p>"
-        )
+    status, show_status = _dashboard_status(
+        result, require_validation=require_validation
+    )
+    sections.append(status)
     rankings = _rank_solvers_by_model(models, solvers, aggregated)
     sections.append(
         _dashboard_rankings(
             rankings, aggregated, result.experiment, reference=reference
         )
     )
+    if require_validation:
+        sections.append("<p>Rankings require all repeats to pass validation.</p>")
     sections.append(
         _dashboard_plots(
             result,
             reference=reference,
             require_validation=require_validation,
             n_models=len(models),
+            show_status=show_status,
         )
     )
+    sections.append("</section>")
     return _DashboardHTML("".join(sections))
 
 

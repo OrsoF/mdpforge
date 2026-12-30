@@ -1,3 +1,8 @@
+# Method reference: "Accelerating Policy Synthesis in Large-Scale MDPs via
+# Hierarchical Adaptive Refinement", Alexandros Evangelidis, Gricel Vázquez,
+# and Simos Gerasimou, ACM International Conference on the Foundations of
+# Software Engineering (FSE), 2026.
+
 """SHARP-style adaptive block value iteration for absorbing total-reward MDPs.
 
 Adapted from Evangelidis, Vázquez and Gerasimou (FSE 2026).

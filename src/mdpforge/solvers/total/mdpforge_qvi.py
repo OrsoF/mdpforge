@@ -1,3 +1,6 @@
+# Method reference: "Reinforcement Learning for Elevator Control", Xu Yuan,
+# Lucian Bușoniu, and Robert Babuška, 17th IFAC World Congress, 2008, Table 1.
+
 """Q-value iteration for total-reward MDPs."""
 
 import numpy as np

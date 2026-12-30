@@ -1,3 +1,6 @@
+# Foundational reference: "Dynamic Programming and Markov Processes",
+# Ronald A. Howard, Technology Press of MIT, 1960 (book).
+
 """Policy iteration for total-reward MDPs."""
 
 import numpy as np

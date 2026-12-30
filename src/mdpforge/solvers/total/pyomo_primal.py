@@ -1,3 +1,6 @@
+# Foundational reference: "Linear Programming and Sequential Decisions",
+# Alan S. Manne, Management Science, 1960.
+
 """Total-reward value-function primal linear program using Pyomo/HiGHS."""
 
 import numpy as np

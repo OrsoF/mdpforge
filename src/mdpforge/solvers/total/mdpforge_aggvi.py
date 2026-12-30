@@ -1,3 +1,8 @@
+# Method reference: "Progressive State Space Disaggregation for Infinite
+# Horizon Dynamic Programming", Orso Forghieri, Hind Castel, Emmanuel Hyon,
+# and Erwan Le Pennec, International Conference on Automated Planning and
+# Scheduling (ICAPS), 2024.
+
 """Total-reward VI with progressive state aggregation and full-state fallback."""
 
 import numpy as np

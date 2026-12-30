@@ -1,3 +1,7 @@
+# Method reference: "Topological Value Iteration Algorithms", Peng Dai,
+# Mausam, Daniel S. Weld, and Judy Goldsmith, Journal of Artificial
+# Intelligence Research, 2011, Algorithm 1.
+
 """Total-reward VI · Marmote · GS through Marmote's public API."""
 
 import numpy as np

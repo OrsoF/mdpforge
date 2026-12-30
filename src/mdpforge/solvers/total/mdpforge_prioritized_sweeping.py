@@ -1,3 +1,7 @@
+# Foundational reference: "Prioritized Sweeping: Reinforcement Learning with
+# Less Data and Less Time", Andrew W. Moore and Christopher G. Atkeson,
+# Machine Learning, 1993.
+
 """Residual-based prioritized sweeping for undiscounted positive-cost SSPs.
 
 This is generic prioritized sweeping, not McMahan & Gordon's IPS priority
