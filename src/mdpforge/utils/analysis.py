@@ -111,12 +111,21 @@ def _solver_description(name, experiment):
     return f"{name} ({option_text})"
 
 
-def _dashboard_rankings(rankings, aggregated, experiment, *, reference):
-    """Render the winner per MDP or the top five configurations for one MDP."""
+def _result_ranking(result, *, reference, require_validation, gap_to_best=False):
+    """Return the dashboard ranking and the selected reference solver."""
     import pandas as pd
 
+    models, solvers, aggregated = _aggregate_rows(
+        result.rows, result.experiment, require_validation=require_validation
+    )
+    reference = solvers[0] if reference is None else reference
+    if reference not in solvers:
+        raise ValueError(f"Unknown reference solver: {reference!r}")
+
+    rankings = _rank_solvers_by_model(models, solvers, aggregated)
     limit = 5 if len(rankings) == 1 else 1
     median_column = "Median time (ms)"
+    gap_column = "Gap to best" if gap_to_best else "Gap to second"
     speedup_column = f"Speedup vs {reference}"
     records = []
     for model, ranked in rankings.items():
@@ -126,32 +135,40 @@ def _dashboard_rankings(rankings, aggregated, experiment, *, reference):
                     median_column: np.nan,
                     "MDP": model,
                     "Solver": "No eligible solver",
-                    "Gap to second": np.nan,
+                    gap_column: np.nan,
                     speedup_column: np.nan,
                 }
             )
             continue
 
         reference_time = aggregated[model, reference]["median_runtime"]
+        best_time = ranked[0]["median_runtime"]
         for index, record in enumerate(ranked[:limit]):
             runtime = record["median_runtime"]
-            gap = (
-                (ranked[1]["median_runtime"] - runtime) / runtime
-                if index == 0 and len(ranked) > 1
-                else np.nan
-            )
+            if gap_to_best:
+                gap = (runtime - best_time) / best_time
+            elif index == 0 and len(ranked) > 1:
+                gap = (ranked[1]["median_runtime"] - best_time) / best_time
+            else:
+                gap = np.nan
             records.append(
                 {
                     median_column: 1000 * runtime,
                     "MDP": model,
-                    "Solver": _solver_description(record["solver"], experiment),
-                    "Gap to second": gap,
+                    "Solver": _solver_description(record["solver"], result.experiment),
+                    gap_column: gap,
                     speedup_column: reference_time / runtime,
                 }
             )
 
-    heading = "Top configurations" if limit == 5 else "Best solver per MDP"
-    table = pd.DataFrame(records).to_html(
+    return pd.DataFrame(records), reference
+
+
+def _dashboard_rankings(ranking, *, reference, n_models):
+    """Render the ranking table as HTML."""
+    heading = "Top configurations" if n_models == 1 else "Best solver per MDP"
+    speedup_column = f"Speedup vs {reference}"
+    table = ranking.to_html(
         index=False,
         border=0,
         na_rep="—",
@@ -288,22 +305,17 @@ def _result_dashboard(result, *, reference):
         return _DashboardHTML("".join([*sections, "</section>"]))
 
     require_validation = _requires_validation(result.rows, result.experiment)
-    models, solvers, aggregated = _aggregate_rows(
-        result.rows, result.experiment, require_validation=require_validation
+    ranking, reference = _result_ranking(
+        result, reference=reference, require_validation=require_validation
     )
-    reference = solvers[0] if reference is None else reference
-    if reference not in solvers:
-        raise ValueError(f"Unknown reference solver: {reference!r}")
+    n_models = ranking["MDP"].nunique()
 
     status, show_status = _dashboard_status(
         result, require_validation=require_validation
     )
     sections.append(status)
-    rankings = _rank_solvers_by_model(models, solvers, aggregated)
     sections.append(
-        _dashboard_rankings(
-            rankings, aggregated, result.experiment, reference=reference
-        )
+        _dashboard_rankings(ranking, reference=reference, n_models=n_models)
     )
     if require_validation:
         sections.append("<p>Rankings require all repeats to pass validation.</p>")
@@ -312,7 +324,7 @@ def _result_dashboard(result, *, reference):
             result,
             reference=reference,
             require_validation=require_validation,
-            n_models=len(models),
+            n_models=n_models,
             show_status=show_status,
         )
     )

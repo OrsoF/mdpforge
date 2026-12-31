@@ -18,6 +18,7 @@ from mdpforge.utils.analysis import (
     _rank_solvers_by_model,
     _requires_validation,
     _result_dashboard,
+    _result_ranking,
     _scaling_statistics,
     _settings_key,
     _solver_description,
@@ -373,6 +374,19 @@ class BenchmarkResult:
         return pd.DataFrame(
             [aggregated[model, solver] for model in models for solver in solvers]
         )
+
+    def ranking(self, *, reference: str | None = None):
+        """Return the top five configurations for one MDP or the winner per MDP as a DataFrame.
+
+        reference: registered solver ID for speedups, or None for the first solver.
+        """
+        ranking, _ = _result_ranking(
+            self,
+            reference=reference,
+            require_validation=_requires_validation(self.rows, self.experiment),
+            gap_to_best=True,
+        )
+        return ranking
 
     def show_best_solver(self) -> None:
         """Print the best solver and its options per MDP, ranked by median runtime."""

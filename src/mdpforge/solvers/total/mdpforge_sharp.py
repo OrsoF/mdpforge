@@ -49,11 +49,11 @@ class Solver:
         model: MDP,
         final_precision: float = 1e-3,
         *,
-        initial_blocks: int = 8,
-        max_depth: int = 3,
-        refinement_threshold: float = 0.05,
+        initial_blocks: int = 100,
+        max_depth: int = 25,
+        refinement_threshold: float = 0.01,
         boundary_threshold: float | None = None,
-        partition_strategy: str = "index",
+        partition_strategy: str = "scc",
         spread_mode: str = "relative",
         max_iterations: int = 10_000,
         max_local_iterations: int = 100_000,
@@ -151,6 +151,10 @@ class Solver:
         )
 
     def _solve_leaf(self, block: _Block, value: np.ndarray, policy: np.ndarray) -> None:
+        assert block.inside is not None
+        assert block.outside is not None
+        assert block.boundary is not None
+
         states = block.states
         boundary = block.boundary
         snapshot = value[boundary].copy()
@@ -197,6 +201,7 @@ class Solver:
     def _boundary_changed(self, block: _Block, value: np.ndarray) -> bool:
         if block.previous_boundary is None:
             return True
+        assert block.boundary is not None
         if block.boundary.size == 0:
             return False
         change = np.max(np.abs(value[block.boundary] - block.previous_boundary))
